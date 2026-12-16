@@ -174,20 +174,8 @@ function reopen(f){ const[d,m]=f[3].split(".").map(Number); const n=new Date(200
 const fmt=s=>s.replace(/^0/,"").replace(/\.0/,".");
 let filter="open", imgCache={};
 function getDate(){ return $("d").value?new Date($("d").value+"T12:00:00"):new Date(); }
-const LAT={"Äsche":"Thymallus thymallus","Bachforelle":"Salmo trutta fario","Barbe":"Barbus barbus","Elritze":"Phoxinus phoxinus","Hasel_(Fisch)":"Leuciscus leuciscus","Hecht":"Esox lucius","Huchen":"Hucho hucho","Karpfen":"Cyprinus carpio","Nase_(Fisch)":"Chondrostoma nasus","Aland_(Fisch)":"Leuciscus idus","Regenbogenforelle":"Oncorhynchus mykiss","Renken":"Coregonus lavaretus","Quappe":"Lota lota","Rapfen":"Aspius aspius","Schleie":"Tinca tinca","Seeforelle":"Salmo trutta lacustris","Seesaibling":"Salvelinus umbla","Zander":"Sander lucioperca"};
-const BAD=/map|distribution|egg|larva|juvenile|fry|cook|dish|stamp|drawing|illustration|skeleton|skull|head|fillet|market|fishing|angler|school|underwater|aquarium sign/i;
 async function img(title){
   if(imgCache[title]!==undefined) return imgCache[title];
-  const lat=LAT[title];
-  if(lat){
-    try{
-      const q=encodeURIComponent(lat+" side view filetype:bitmap");
-      const j=await (await fetch("https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url|mime&iiurlwidth=640&gsrsearch="+q)).json();
-      const pages=Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>a.index-b.index);
-      const ok=pages.find(x=>x.imageinfo&&/jpeg|png/.test(x.imageinfo[0].mime)&&!BAD.test(x.title)&&x.imageinfo[0].thumburl);
-      if(ok) return imgCache[title]=ok.imageinfo[0].thumburl;
-    }catch(e){}
-  }
   try{ const r=await fetch("https://de.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title)); const j=await r.json(); return imgCache[title]=j.thumbnail?j.thumbnail.source:(j.originalimage?j.originalimage.source:null); }
   catch(e){ return imgCache[title]=null; }
 }
