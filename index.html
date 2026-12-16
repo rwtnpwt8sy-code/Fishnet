@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Angelwetter – Was darf ich heute fangen?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --deep:#0b2b2e; --water:#133f43; --mist:#e9f0ea; --paper:#f6f9f5; --brass:#d8a23a; --ok:#2f8f5b; --stop:#b8452f; --ink:#12302f; --muted:#5d7774;
+  --head:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif; --body:"Instrument Sans","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--body);background:var(--paper);color:var(--ink);line-height:1.5}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.hero{background:radial-gradient(120% 90% at 80% 0%,#1d5a5c 0%,var(--water) 40%,var(--deep) 100%);color:var(--mist);padding:28px 20px 56px}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-family:var(--head);font-weight:800;font-size:clamp(2rem,6vw,3.2rem);line-height:1.05;letter-spacing:-.02em;margin:18px 0 6px}
+.sub{color:#b9cfc9;max-width:46ch}
+form{display:flex;gap:8px;margin:22px 0 0;flex-wrap:wrap}
+input{font:inherit;padding:12px 14px;border-radius:10px;border:1px solid #3b6b6b;background:#0e3438;color:#fff;min-width:0}
+input[type=text]{flex:1 1 200px}
+input[type=date]{color-scheme:dark}
+button{font:inherit;font-weight:600;padding:12px 20px;border:0;border-radius:10px;background:var(--brass);color:#2a1f05;cursor:pointer}
+button:hover{filter:brightness(1.08)}
+.wx{display:grid;grid-template-columns:auto 1fr;gap:6px 28px;align-items:center;margin-top:30px}
+.temp{font-family:var(--head);font-weight:800;font-size:clamp(4rem,16vw,6.5rem);line-height:1;letter-spacing:-.04em}
+.temp small{font-size:.35em;font-weight:500;letter-spacing:0}
+.cond{font-family:var(--head);font-size:1.4rem;font-weight:700}
+.place{color:#b9cfc9;font-size:.95rem}
+.facts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:10px;padding-top:14px;border-top:1px solid #2f5f60;font-size:.95rem}
+.facts b{font-weight:600;color:#fff}
+.days{display:flex;gap:10px;margin-top:18px;overflow-x:auto}
+.day{flex:1 0 96px;padding:10px 12px;border-radius:12px;background:#0f373b;font-size:.9rem}
+.day b{display:block;font-family:var(--head)}
+main{max-width:900px;margin:-28px auto 60px;padding:0 20px}
+.panel{background:#fff;border-radius:18px;padding:22px;box-shadow:0 10px 30px -18px rgba(11,43,46,.5)}
+h2{font-family:var(--head);font-size:1.6rem;letter-spacing:-.01em}
+.lead{color:var(--muted);margin:4px 0 16px;font-size:.95rem}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{background:var(--mist);color:var(--ink);padding:8px 14px;border-radius:99px;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--deep);color:#fff}
+.fish{display:grid;grid-template-columns:76px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid #e3ebe5}
+.fish img,.ph{width:76px;height:56px;object-fit:cover;border-radius:10px;background:var(--mist)}
+.ph{display:grid;place-items:center;font-size:1.6rem}
+.fish h3{font-family:var(--head);font-size:1.1rem}
+.fish p{font-size:.85rem;color:var(--muted)}
+.size{text-align:right;font-family:var(--head);font-weight:700;font-size:1.3rem;line-height:1.1}
+.size small{display:block;font-family:var(--body);font-weight:400;font-size:.75rem;color:var(--muted)}
+.tag{display:inline-block;font-size:.78rem;font-weight:600;padding:2px 9px;border-radius:99px;margin-bottom:3px}
+.tag.ok{background:#d7efe1;color:#1d6a41}.tag.stop{background:#f6dcd5;color:#8d3320}
+.fish.closed{opacity:.72}.fish.closed img{filter:grayscale(.8)}
+details{margin-top:20px;border-top:1px solid #e3ebe5;padding-top:12px}
+summary{cursor:pointer;font-weight:600}
+details p,details li{font-size:.92rem;margin-top:8px}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.92rem}
+td{padding:6px 4px;border-bottom:1px solid #e3ebe5;vertical-align:top}td:first-child{font-weight:600;white-space:nowrap;padding-right:12px}
+.note{margin-top:20px;font-size:.82rem;color:var(--muted)}
+#msg{margin-top:12px;color:#ffd7cd}
+@media(max-width:520px){.fish{grid-template-columns:64px 1fr auto;gap:10px}.fish img,.ph{width:64px;height:48px}.wx{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.temp{animation:rise .7s ease-out}@keyframes rise{from{opacity:0;transform:translateY(10px)}}}
+.panel+.panel{margin-top:18px}
+.wchip{background:var(--mist);color:var(--ink);padding:8px 14px;border-radius:99px;font-size:.9rem}
+.wchip[aria-pressed=true]{background:var(--deep);color:#fff}
+.now{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.92rem;color:var(--muted);margin-bottom:12px}
+.now b{color:var(--ink)}
+.bt{padding:12px 0;border-top:1px solid #e3ebe5}
+.bt h3{font-family:var(--head);font-size:1.1rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bt p{font-size:.93rem;margin-top:4px}
+.bt small{color:var(--muted)}
+.fish{cursor:pointer}.fish:hover h3{text-decoration:underline}
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);max-height:92vh;overflow:auto;color:var(--ink)}
+dialog::backdrop{background:rgba(11,43,46,.75)}
+.dimg{width:100%;height:min(48vh,320px);object-fit:cover;background:var(--mist);display:block}
+.dbody{padding:18px 22px 22px}
+.dbody h2{margin:4px 0 8px}
+.dbody dt{font-weight:600;margin-top:12px}
+.dbody dd{margin:2px 0 0;font-size:.95rem}
+.dclose{position:sticky;top:10px;float:right;margin:10px;z-index:2;padding:8px 14px;background:var(--deep);color:#fff}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <p class="place" id="place">Ort wird geladen …</p>
+  <h1>Was darf ich heute fangen?</h1>
+  <p class="sub">Wetter für deinen Angelplatz und alle Fische mit Schonzeit und Mindestmaß nach dem Beiblatt des KFV Dingolfing.</p>
+  <form id="f">
+    <input type="text" id="q" placeholder="Ort eingeben, z. B. Dingolfing" aria-label="Ort" value="Dingolfing">
+    <input type="date" id="d" aria-label="Fangtag">
+    <button type="submit">Anzeigen</button>
+  </form>
+  <p id="msg" role="status"></p>
+  <div class="wx" id="wx" hidden>
+    <div class="temp"><span id="t">–</span><small>°C</small></div>
+    <div><div class="cond" id="c"></div><div class="place" id="feel"></div></div>
+    <div class="facts" id="facts"></div>
+  </div>
+  <div class="days" id="days"></div>
+</div></header>
+
+<main>
+<section class="panel" id="bait" hidden>
+  <h2>Köder-Tipp für jetzt</h2>
+  <p class="lead">Passend zu Uhrzeit, Bewölkung und Temperatur am Ort. Wähle dein Gewässer:</p>
+  <div class="chips" role="group" aria-label="Gewässer">
+    <button class="wchip" data-w="fluss" aria-pressed="true">Fluss / Bach</button>
+    <button class="wchip" data-w="see" aria-pressed="false">See / Weiher</button>
+    <button class="wchip" data-w="kanal" aria-pressed="false">Kanal / Stausee</button>
+  </div>
+  <div class="now" id="now"></div>
+  <div id="bout"></div>
+</section>
+<section class="panel">
+  <h2 id="h">Fischarten</h2>
+  <p class="lead" id="lead"></p>
+  <div class="chips" role="group" aria-label="Filter">
+    <button class="chip" data-f="open" aria-pressed="true">Befischbar</button>
+    <button class="chip" data-f="closed" aria-pressed="false">Geschont</button>
+    <button class="chip" data-f="all" aria-pressed="false">Alle</button>
+  </div>
+  <div id="list"></div>
+
+  <details><summary>Fangbegrenzungen pro Tag</summary>
+    <table>
+      <tr><td>1 Raubfisch</td><td>Hecht oder Zander</td></tr>
+      <tr><td>2 Salmoniden</td><td>alle Forellen, Saiblinge, Huchen, Äschen oder Renken</td></tr>
+      <tr><td>2 Karpfen</td><td>Spiegel-, Schuppen-, Wild-, Amur-, Silber-, Marmorkarpfen</td></tr>
+      <tr><td>2 Schleien</td><td></td></tr>
+      <tr><td>3 Sonstige</td><td>Barbe, Nase, Nerfling, Rutte, Schied</td></tr>
+      <tr><td>7 Stück je Fischart</td><td>Aal, Aitel, Brachse, Flussbarsch, Elritze, Giebel, Gründling, Güster, Hasel, Kaulbarsch, Laube, Rotauge, Rotfeder, Schmerle, Zährte, Krebse</td></tr>
+    </table>
+  </details>
+  <details><summary>Ganzjährig geschont</summary>
+    <p>Ammersee-Kaulbarsch, Balkan-Goldsteinbeißer, Bitterling, Donaukaulbarsch, Donau-Steinbeißer, Donaustromgründling, Frauennerfling, Karausche, Kilch, Mairenke, Mühlkoppe, Perlfisch, Schlammpeitzger, Schneider, Schrätzer, Sichling, Steinbeißer, Steingressling, Sterlet, Stör, Streber, Strömer, Zingel, Zobel, Zope, Steinkrebs, Neunaugen, Muscheln</p>
+  </details>
+  <p class="note">Quelle: Beiblatt zur Tageskarte, KFV Dingolfing e. V., Stand 26.02.2025. Alle Angaben ohne Gewähr, im Zweifel gilt das aktuelle Beiblatt auf kfv-dingolfing.de. Untermaßige Fische und Fische in der Schonzeit sofort schonend zurücksetzen. Wetter: Open-Meteo, Bilder: Wikipedia.</p>
+</section></main>
+
+<dialog id="dlg" aria-labelledby="dn">
+  <button class="dclose" id="dx" type="button">Schließen</button>
+  <img class="dimg" id="di" alt="">
+  <div class="dbody">
+    <span id="ds"></span>
+    <h2 id="dn"></h2>
+    <dl>
+      <dt>Mindestmaß und Schonzeit</dt><dd id="dm"></dd>
+      <dt>Bestimmungsmerkmale</dt><dd id="df"></dd>
+    </dl>
+  </div>
+</dialog>
+<script>
+// [Name, Wikipedia-Titel, Schonzeit von, bis (TT.MM), Mindestmaß cm]
+const FISH=[
+["Äsche","Äsche","01.01","30.04",35],["Bachforelle","Bachforelle","01.10","15.04",26],["Barbe","Barbe","01.05","30.06",40],
+["Edelkrebs (männl.)","Edelkrebs",null,null,12],["Edelkrebs (weibl.)","Edelkrebs","01.10","31.07",12],
+["Elritze","Elritze","01.05","30.06",null],["Hasel","Hasel_(Fisch)","01.03","30.04",null],["Hecht","Hecht","15.02","31.05",55],
+["Huchen","Huchen","15.02","30.06",90],["Karpfen","Karpfen",null,null,35],["Nase","Nase_(Fisch)","01.03","30.04",30],
+["Nerfling","Aland_(Fisch)","01.03","30.04",30],["Regenbogenforelle","Regenbogenforelle","01.10","15.04",26],
+["Renke","Renken","15.10","31.12",30],["Rutte","Quappe",null,null,40],["Schied","Rapfen","01.03","31.05",40],
+["Schleie","Schleie","01.05","30.06",30],["Seeforelle","Seeforelle","01.10","15.04",60],["Seesaibling","Seesaibling","01.10","15.04",30],
+["Zander","Zander","15.02","31.05",50]];
+const $=id=>document.getElementById(id);
+const md=s=>{const[a,b]=s.split(".").map(Number);return b*100+a};
+const mdOf=d=>(d.getMonth()+1)*100+d.getDate();
+function closed(f,date){ if(!f[2])return false; const x=mdOf(date),a=md(f[2]),b=md(f[3]); return a<=b?(x>=a&&x<=b):(x>=a||x<=b); }
+function reopen(f){ const[d,m]=f[3].split(".").map(Number); const n=new Date(2001,m-1,d+1); return n.getDate()+"."+(n.getMonth()+1)+"."; }
+const fmt=s=>s.replace(/^0/,"").replace(/\.0/,".");
+let filter="open", imgCache={};
+function getDate(){ return $("d").value?new Date($("d").value+"T12:00:00"):new Date(); }
+async function img(title){
+  if(imgCache[title]!==undefined) return imgCache[title];
+  try{ const r=await fetch("https://de.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title)); const j=await r.json(); return imgCache[title]=j.thumbnail?j.thumbnail.source:null; }
+  catch(e){ return imgCache[title]=null; }
+}
+function render(){
+  const date=getDate(), list=$("list"); list.innerHTML="";
+  const rows=FISH.map(f=>({f,c:closed(f,date)})).filter(r=>filter==="all"||(filter==="open"?!r.c:r.c));
+  const nOpen=FISH.filter(f=>!closed(f,date)).length;
+  $("h").textContent=date.toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"});
+  $("lead").textContent=nOpen+" von "+FISH.length+" Fischarten sind an diesem Tag nicht in der Schonzeit.";
+  if(!rows.length){list.innerHTML="<p class='lead'>Keine Fischarten in dieser Auswahl.</p>";return;}
+  rows.forEach(({f,c})=>{
+    const el=document.createElement("div"); el.className="fish"+(c?" closed":"");
+    const status=c?`<span class="tag stop">Schonzeit bis ${fmt(f[3])}</span>`:`<span class="tag ok">Befischbar</span>`;
+    const zeit=f[2]?`Schonzeit ${f[2]}.–${f[3]}.`:"Keine Schonzeit";
+    const mass=f[4]?`${f[4]}<small>cm Mindestmaß</small>`:`–<small>kein Mindestmaß</small>`;
+    el.innerHTML=`<div class="ph">🐟</div><div>${status}<h3>${f[0]}</h3><p>${zeit}</p></div><div class="size">${mass}</div>`;
+    el.tabIndex=0; el.setAttribute("role","button"); el.onclick=()=>openFish(f,c);
+    el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openFish(f,c);}};
+    list.appendChild(el);
+    img(f[1]).then(u=>{ if(u){ const i=new Image(); i.alt=f[0]; i.loading="lazy"; i.src=u; i.onload=()=>el.firstChild.replaceWith(i);} });
+  });
+}
+const WMO={0:["Klar","☀️"],1:["Überwiegend klar","🌤️"],2:["Wolkig","⛅"],3:["Bedeckt","☁️"],45:["Nebel","🌫️"],48:["Reifnebel","🌫️"],51:["Nieselregen","🌦️"],53:["Nieselregen","🌦️"],55:["Starker Nieselregen","🌧️"],61:["Leichter Regen","🌧️"],63:["Regen","🌧️"],65:["Starker Regen","🌧️"],71:["Leichter Schnee","🌨️"],73:["Schnee","🌨️"],75:["Starker Schnee","❄️"],80:["Schauer","🌦️"],81:["Schauer","🌧️"],82:["Starke Schauer","⛈️"],95:["Gewitter","⛈️"],96:["Gewitter mit Hagel","⛈️"],99:["Gewitter mit Hagel","⛈️"]};
+const wmo=c=>WMO[c]||WMO[Object.keys(WMO).reverse().find(k=>k<=c)]||["–","🌡️"];
+async function load(name){
+  $("msg").textContent="";
+  try{
+    const g=await (await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=de&name="+encodeURIComponent(name))).json();
+    if(!g.results){ $("msg").textContent="Ort nicht gefunden. Prüfe die Schreibweise."; return; }
+    const p=g.results[0];
+    const w=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=cloud_cover,temperature_2m,apparent_temperature,weather_code,wind_speed_10m,surface_pressure,precipitation&daily=sunrise,sunset,weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4`)).json();
+    const cur=w.current, [txt,ico]=wmo(cur.weather_code); WX=w; bait();
+    $("place").textContent=[p.name,p.admin1,p.country].filter(Boolean).join(", ");
+    $("wx").hidden=false; $("t").textContent=Math.round(cur.temperature_2m);
+    $("c").textContent=ico+" "+txt; $("feel").textContent="Gefühlt "+Math.round(cur.apparent_temperature)+" °C";
+    $("facts").innerHTML=`<span>Wind <b>${Math.round(cur.wind_speed_10m)} km/h</b></span><span>Luftdruck <b>${Math.round(cur.surface_pressure)} hPa</b></span><span>Niederschlag <b>${cur.precipitation} mm</b></span>`;
+    $("days").innerHTML=w.daily.time.map((t,i)=>{const[tx,ic]=wmo(w.daily.weather_code[i]);const n=new Date(t+"T12:00:00").toLocaleDateString("de-DE",{weekday:"short",day:"numeric",month:"numeric"});return `<div class="day"><b>${n}</b>${ic} ${Math.round(w.daily.temperature_2m_max[i])}° / ${Math.round(w.daily.temperature_2m_min[i])}°<br>Regen ${w.daily.precipitation_probability_max[i]??0} %</div>`}).join("");
+  }catch(e){ $("msg").textContent="Wetter konnte nicht geladen werden. Prüfe deine Internetverbindung."; }
+}
+
+const INFO={
+"Äsche":"Große, fahnenartige Rückenflosse mit Farbreflexen. Kleiner Kopf, rundliche Schnauze, Fettflosse. Silbergrau mit kleinen dunklen Flecken, meist 30–50 cm.",
+"Bachforelle":"Rote Punkte mit hellem Hof zwischen schwarzen Punkten auf gelbbrauner Flanke. Fettflosse, Schwanzflosse kaum eingebuchtet. Maul reicht bis hinter das Auge.",
+"Barbe":"Vier Barteln am Oberkiefer und unterständiges Maul. Spindelförmiger Körper, Rückenflosse mit gesägtem Hartstrahl. Oberseite olivbraun, Flanken gelblich.",
+"Edelkrebs (männl.)":"Scheren groß und glatt, Unterseite der Scheren rötlich-orange. Panzer braun bis olivgrün. Der Signalkrebs hat dagegen einen weiß-türkisen Fleck am Scherengelenk.",
+"Edelkrebs (weibl.)":"Scheren groß und glatt, Unterseite der Scheren rötlich-orange. Panzer braun bis olivgrün. Eiertragende Weibchen tragen die Eier unter dem Hinterleib.",
+"Elritze":"Sehr klein (5–9 cm), schlank, ohne Barteln. Rücken olivgrün, dunkles Seitenband. Zur Laichzeit rote Kehle und Bauch beim Männchen.",
+"Hasel":"Schlank und silbrig, Rücken blaugrau. Rücken- und Afterflosse am Rand nach innen gebogen (beim Aitel nach außen). Flossen blass gelblich bis rötlich, 15–25 cm.",
+"Hecht":"Breite, entenschnabelartige Schnauze mit vielen spitzen Zähnen. Rückenflosse weit hinten, fast über der Afterflosse. Olivgrün mit hellen Flecken und Streifen.",
+"Huchen":"Langer, rundlicher Körper und abgeflachter Kopf mit großem Maul. Fettflosse, kupfrig-braune Färbung mit kleinen dunklen Flecken, rötliche Schwanzflosse.",
+"Karpfen":"Zwei Paar Barteln am Maul. Lange Rückenflosse mit gesägtem Hartstrahl. Bei Spiegelkarpfen wenige große Schuppen, beim Schuppenkarpfen durchgehend beschuppt.",
+"Nase":"Unterständiges Maul mit scharfkantiger Hornleiste, die Schnauze ragt nasenartig darüber. Silbrig, Flossen orange-rötlich, Bauchhöhle innen schwarz.",
+"Nerfling":"Kräftiger, silbriger Körper mit graugrünem Rücken. Flossen rötlich-orange, Schuppen groß mit dunklem Rand. Kleines Maul ohne Barteln (auch Aland genannt).",
+"Regenbogenforelle":"Breites rosa-rotes Band an der Flanke. Viele kleine schwarze Punkte, auch auf Schwanz- und Fettflosse. Keine roten Punkte mit hellem Hof.",
+"Renke":"Silbrig mit blaugrauem Rücken, kleiner Kopf und kleines Maul. Große Schuppen und Fettflosse. Meist 25–40 cm.",
+"Rutte":"Langgestreckt, mit einer Bartel am Unterkiefer. Zwei Rückenflossen, die zweite sehr lang. Flacher Kopf, marmoriert braun-oliv. Nachtaktiv.",
+"Schied":"Schlanker, silbriger Körper, großes oberständiges Maul mit vorstehendem Unterkiefer. Rückenflosse weit hinten. Räuberische Lebensweise (auch Rapfen genannt).",
+"Schleie":"Dick beschleimter, olivgrüner Körper mit sehr kleinen Schuppen. Abgerundete Flossen, zwei kleine Barteln an den Mundwinkeln, rote Augen.",
+"Seeforelle":"Groß und silbrig mit dunklen, teils X-förmigen Flecken und wenigen roten Punkten. Fettflosse, kaum gegabelte Schwanzflosse. Maul reicht hinter das Auge.",
+"Seesaibling":"Kleiner Kopf, helle Punkte auf dunklem Grund. Flossen mit weißer Vorderkante. Im Laichkleid orangeroter Bauch. Fettflosse vorhanden.",
+"Zander":"Lang gestreckt, graugrün mit dunklen Querbändern. Zwei getrennte Rückenflossen, die vordere mit Stacheln. Große Fangzähne und glasige Augen."
+};
+async function openFish(f,c){
+  $("dn").textContent=f[0];
+  $("ds").innerHTML=c?`<span class="tag stop">Schonzeit bis ${fmt(f[3])}</span>`:`<span class="tag ok">Befischbar</span>`;
+  $("dm").textContent=(f[4]?f[4]+" cm Mindestmaß":"Kein Mindestmaß")+" · "+(f[2]?"Schonzeit "+f[2]+".–"+f[3]+".":"keine Schonzeit");
+  $("df").textContent=INFO[f[0]]||"";
+  const di=$("di"); di.alt=f[0]; di.removeAttribute("src"); $("dlg").showModal();
+  const u=await img(f[1]);
+  if(u){ const big=u.replace(/\/\d+px-/,"/960px-"); di.onerror=()=>{di.onerror=null;di.src=u}; di.src=big; }
+}
+$("dx").onclick=()=>$("dlg").close();
+$("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close();});
+
+let WX=null, water="fluss";
+const tmin=s=>{const t=s.split("T")[1].split(":");return +t[0]*60+ +t[1]};
+function nowIn(tz){const[h,m]=new Intl.DateTimeFormat("de-DE",{timeZone:tz,hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date()).split(":").map(Number);return h*60+m;}
+function bait(){
+  if(!WX)return; const w=WX, tz=w.timezone, n=nowIn(tz), sr=tmin(w.daily.sunrise[0]), ss=tmin(w.daily.sunset[0]);
+  const ph=(Math.abs(n-sr)<=60||Math.abs(n-ss)<=60)?"dawn":(n<sr||n>ss)?"night":"day";
+  const cl=w.current.cloud_cover, T=w.current.temperature_2m;
+  const sky=cl<30?"klar":cl<70?"wechselhaft bewölkt":"bedeckt";
+  const bright=ph==="day"&&cl<50;
+  const phTxt={dawn:"Dämmerung",night:"Nacht",day:"Tag"}[ph];
+  const clock=new Intl.DateTimeFormat("de-DE",{timeZone:tz,hour:"2-digit",minute:"2-digit"}).format(new Date());
+  $("bait").hidden=false;
+  $("now").innerHTML=`<span>Uhrzeit <b>${clock}</b></span><span>Lichtlage <b>${phTxt}</b></span><span>Himmel <b>${sky} (${cl} %)</b></span><span>Luft <b>${Math.round(T)} °C</b></span>`;
+  const date=new Date(), open=names=>names.filter(n=>{const f=FISH.find(x=>x[0]===n);return !closed(f,date)});
+  const W=water;
+  // Raubfisch
+  const col=ph==="night"?"Schwarz oder dunkles Violett (starke Silhouette)":bright?"naturnahe Farben (Silber, Barsch- oder Rotaugen-Dekor)":"Kontrastfarben (Gelb, Orange, Firetiger)";
+  const typ={fluss:"Spinner oder Wobbler, Gummifisch an Kanten und hinter Hindernissen",see:"Wobbler, Blinker oder Gummifisch an Krautkanten und Schilf",kanal:"Gummifisch oder Jig am Grund, an Spundwänden und Steinschüttungen"}[W];
+  const tempo=T<8?"Sehr langsam und tief führen.":T<18?"Mittleres Tempo, ruhig variieren.":"Zügig führen; in der Dämmerung auch Oberflächenköder.";
+  const r=`${typ}. Farbe: ${col}. ${tempo}`+(ph==="night"?" Nachts fängt ein Köderfisch auf Grund oft besser als Kunstköder.":"");
+  // Salmoniden
+  let s;
+  if(ph==="night") s="Nachts kaum aktiv. Besser die Dämmerung abwarten.";
+  else if(W==="see") s="Blinker oder kleiner Wobbler, langsam in mittlerer Tiefe geführt oder geschleppt.";
+  else if(W==="kanal") s="Kleine Blinker oder Spinner, Tauwurm an leichter Montage.";
+  else s=(bright?"Kleine naturfarbene Spinner (Größe 1–2), Nymphe oder Trockenfliege.":"Spinner in Gold oder Kupfer, Tauwurm an der Pose.")+(T<5?" Bei Kälte langsam und nah am Grund.":"");
+  // Friedfisch
+  const fb=T<8?"Made, Rotwurm oder Brotflocke, feines Vorfach":T<18?"Mais, Wurm, Made oder Teig":"Mais, Boilies oder Brotflocke";
+  const ft={fluss:"Feederkorb mit Grundfutter an Wehrkanten und Kehrströmungen",see:"Posenmontage oder Feeder am Schilfrand, Futterplatz anlegen",kanal:"Feeder entlang der Kante oder Grundmontage"}[W];
+  const f=ph==="night"?"Boilies oder Tauwurm auf Grund, Karpfen und Schleie sind nachts aktiv. "+ft+".":fb+". "+ft+".";
+  const blocks=[["Raubfisch",["Hecht","Zander"],r],["Forellenartige",["Bachforelle","Regenbogenforelle","Seeforelle","Seesaibling","Äsche"],s],["Friedfisch",["Karpfen","Schleie","Barbe","Rutte"],f]];
+  $("bout").innerHTML=blocks.map(([t,sp,txt])=>{const o=open(sp);return `<div class="bt"><h3>${t} ${o.length?`<span class="tag ok">${o.join(", ")}</span>`:`<span class="tag stop">alle in Schonzeit</span>`}</h3><p>${txt}</p></div>`}).join("")+`<p class="note">Richtwerte nach Licht, Wolken und Lufttemperatur. Die Wassertemperatur kann abweichen, im Zweifel zählt deine Erfahrung am Wasser.</p>`;
+}
+document.querySelectorAll(".wchip").forEach(b=>b.onclick=()=>{water=b.dataset.w;document.querySelectorAll(".wchip").forEach(x=>x.setAttribute("aria-pressed",x===b));bait();});
+setInterval(bait,30000);
+document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));render();});
+$("f").onsubmit=e=>{e.preventDefault();load($("q").value.trim()||"Dingolfing");render();};
+$("d").onchange=render;
+$("d").value=new Date().toISOString().slice(0,10);
+load("Dingolfing"); render();
+</script>
+</body>
+</html>
