@@ -84,6 +84,31 @@ dialog::backdrop{background:rgba(11,43,46,.75)}
 .lures svg{width:100%;height:auto;display:block;margin-bottom:4px}
 .lures b{font-family:var(--head);font-size:.92rem}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid rgba(0,0,0,.25);vertical-align:-1px;margin-right:2px;font-style:normal}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{background:#fff;color:var(--ink);box-shadow:0 6px 18px -12px rgba(11,43,46,.6)}
+.tab[aria-pressed=true]{background:var(--brass);color:#2a1f05}
+.kn{border-top:1px solid #e3ebe5;margin:0;padding:12px 0}
+.kn summary small{display:block;font-weight:400;color:var(--muted);font-size:.85rem}
+.kn summary b{font-family:var(--head);font-size:1.1rem}
+.kb img{width:100%;max-height:260px;object-fit:contain;background:var(--mist);border-radius:10px;margin-top:10px}
+.kb ol{margin:10px 0 0 20px;font-size:.93rem}.kb li{margin-top:4px}
+.mform{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.mform select,.mform input{font:inherit;padding:12px 14px;border-radius:10px;border:1px solid #c9d8cf;background:var(--mist);color:var(--ink);min-width:0}
+.mform select{flex:2 1 200px}.mform input{flex:1 1 110px}
+.mres{border-radius:14px;padding:16px 18px;margin-top:16px}
+.mres.ok{background:#d7efe1;color:#14502f}.mres.stop{background:#f6dcd5;color:#6f2616}.mres.idle{background:var(--mist);color:var(--muted)}
+.mres h3{font-family:var(--head);font-size:1.35rem;line-height:1.2}
+.mres p{font-size:.93rem;margin-top:6px;color:var(--ink)}
+.bar{position:relative;height:14px;background:rgba(255,255,255,.75);border-radius:99px;margin:18px 0 4px}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:currentColor;opacity:.6}
+.bar u{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--ink)}
+.bl{display:flex;justify-content:space-between;font-size:.78rem;color:var(--ink)}
+.pimg{width:100%;max-height:300px;object-fit:contain;background:var(--mist);border-radius:12px;margin-top:14px;display:none}
+.pbtn{margin-top:12px}
+.keybox{margin-top:14px;font-size:.9rem}
+.keybox input{width:100%;margin-top:8px}
+.mres .tag{margin-left:6px;vertical-align:2px}
+.mres button{margin-top:10px;background:var(--deep);color:#fff}
 </style>
 </head>
 <body>
@@ -106,6 +131,13 @@ dialog::backdrop{background:rgba(11,43,46,.75)}
 </div></header>
 
 <main>
+<nav class="tabs" aria-label="Bereiche">
+  <button class="tab" id="t1" aria-pressed="true">Fische &amp; Köder</button>
+  <button class="tab" id="t2" aria-pressed="false">Knoten</button>
+  <button class="tab" id="t3" aria-pressed="false">Maßband</button>
+  <button class="tab" id="t4" aria-pressed="false">Foto</button>
+</nav>
+<div id="v1">
 <section class="panel" id="bait" hidden>
   <h2>Köder-Tipp für jetzt</h2>
   <p class="lead">Passend zu Uhrzeit, Bewölkung und Temperatur am Ort. Wähle dein Gewässer:</p>
@@ -141,7 +173,37 @@ dialog::backdrop{background:rgba(11,43,46,.75)}
     <p>Ammersee-Kaulbarsch, Balkan-Goldsteinbeißer, Bitterling, Donaukaulbarsch, Donau-Steinbeißer, Donaustromgründling, Frauennerfling, Karausche, Kilch, Mairenke, Mühlkoppe, Perlfisch, Schlammpeitzger, Schneider, Schrätzer, Sichling, Steinbeißer, Steingressling, Sterlet, Stör, Streber, Strömer, Zingel, Zobel, Zope, Steinkrebs, Neunaugen, Muscheln</p>
   </details>
   <p class="note">Quelle: Beiblatt zur Tageskarte, KFV Dingolfing e. V., Stand 26.02.2025. Alle Angaben ohne Gewähr, im Zweifel gilt das aktuelle Beiblatt auf kfv-dingolfing.de. Untermaßige Fische und Fische in der Schonzeit sofort schonend zurücksetzen. Wetter: Open-Meteo, Bilder: Wikipedia.</p>
-</section></main>
+</section></div>
+<div id="v2" hidden><section class="panel">
+  <h2>Wichtige Angelknoten</h2>
+  <p class="lead">Tippe auf einen Knoten für Bild und Anleitung. Immer anfeuchten, langsam festziehen und vor dem Angeln einmal kräftig auf Zug testen.</p>
+  <div id="knots"></div>
+  <p class="note">Bilder: Wikipedia. Die Anleitungen sind verkürzt, bei Unsicherheit lohnt sich ein Video oder Probebinden zu Hause.</p>
+</section></div>
+<div id="v3" hidden><section class="panel">
+  <h2>Maßband-Check</h2>
+  <p class="lead">Fischart wählen, Länge eingeben, fertig. Gemessen wird von der Maulspitze bis zum Ende der Schwanzflosse. Geprüft wird für das Datum oben im Kopfbereich (standardmäßig heute).</p>
+  <div class="mform">
+    <select id="ms" aria-label="Fischart"></select>
+    <input type="number" id="ml" inputmode="decimal" min="0" step="0.5" placeholder="Länge in cm" aria-label="Länge in cm">
+  </div>
+  <div id="mo" class="mres idle" aria-live="polite"></div>
+  <p class="note">Ohne Gewähr, im Zweifel gilt das aktuelle Beiblatt. Maßige Fische in der Schonzeit und untermaßige Fische immer sofort schonend zurücksetzen.</p>
+</section></div>
+<div id="v4" hidden><section class="panel">
+  <h2>Fisch per Foto bestimmen</h2>
+  <p class="lead">Fotografiere den Fisch möglichst komplett von der Seite. Die Seite schlägt eine Art vor und zeigt dir Schonzeit und Mindestmaß aus dem Beiblatt.</p>
+  <div class="mform"><input type="file" id="pf" accept="image/*" aria-label="Foto wählen"></div>
+  <img class="pimg" id="pp" alt="Dein Foto">
+  <button class="pbtn" id="pb" type="button">Fisch erkennen</button>
+  <div id="po" class="mres idle" aria-live="polite"><p>Foto wählen und auf „Fisch erkennen“ tippen.</p></div>
+  <details class="keybox" id="kb2"><summary>Einstellungen: API-Schlüssel</summary>
+    <p>Die Erkennung nutzt die Claude-API von Anthropic. Dafür brauchst du einen eigenen API-Schlüssel (console.anthropic.com). Er wird nur in diesem Browser gespeichert und direkt an Anthropic gesendet. Trage ihn nie in den Code oder ins GitHub-Repository ein und nutze ihn nur auf deinen eigenen Geräten. Ein Ausgabenlimit im Konto ist sinnvoll.</p>
+    <input type="password" id="ak" placeholder="sk-ant-…" autocomplete="off" aria-label="API-Schlüssel">
+    <button class="pbtn" id="aks" type="button">Schlüssel speichern</button>
+  </details>
+  <p class="note">Die Erkennung ist ein Vorschlag und kann falsch sein, vor allem bei ähnlichen Weißfischen und Forellen. Prüfe die Bestimmungsmerkmale im Reiter „Fische &amp; Köder“. Im Zweifel den Fisch schonend zurücksetzen. Schonzeit und Mindestmaß stammen aus dem Beiblatt, nicht von der KI.</p>
+</section></div></main>
 
 <dialog id="dlg" aria-labelledby="dn">
   <button class="dclose" id="dx" type="button">Schließen</button>
@@ -305,6 +367,78 @@ function bait(){
   const blocks=[["Raubfisch",["Hecht","Zander"],r,ri],["Forellenartige",["Bachforelle","Regenbogenforelle","Seeforelle","Seesaibling","Äsche"],s,si],["Friedfisch",["Karpfen","Schleie","Barbe","Rutte"],f,fi]];
   $("bout").innerHTML=blocks.map(([t,sp,txt,it])=>{const o=open(sp);return `<div class="bt"><h3>${t} ${o.length?`<span class="tag ok">${o.join(", ")}</span>`:`<span class="tag stop">alle in Schonzeit</span>`}</h3><p>${txt}</p><div class="lures">${lures(it)}</div></div>`}).join("")+`<p class="note">Die Köderbilder sind Zeichnungen in der empfohlenen Farbe. Richtwerte nach Licht, Wolken und Lufttemperatur. Die Wassertemperatur kann abweichen, im Zweifel zählt deine Erfahrung am Wasser.</p>`;
 }
+const KN=[
+["Clinch-Knoten","en:Clinch_knot","Haken, Wirbel und Köder an Monofile Schnur",["Schnur durch das Öhr ziehen, etwa 15 cm überstehen lassen.","Das Ende 5–7 Mal um die Hauptschnur wickeln.","Das Ende durch die kleine Schlaufe direkt am Öhr führen.","Beim verbesserten Clinch das Ende zusätzlich durch die entstandene große Schlaufe stecken.","Anfeuchten, langsam festziehen, Überstand kürzen."]],
+["Palomar-Knoten","en:Palomar_knot","Sehr stark, auch für geflochtene Schnur",["Schnur doppelt legen und die Schlaufe etwa 15 cm durch das Öhr stecken.","Mit der doppelten Schnur einen lockeren Überhandknoten binden, ohne das Öhr zu verdrehen.","Die Schlaufe über Haken, Wirbel oder Köder stülpen.","Anfeuchten, an Haupt- und Endschnur ziehen, Überstand kürzen."]],
+["Blutknoten","en:Blood_knot","Zwei Schnüre ähnlicher Stärke verbinden",["Die Schnurenden etwa 15 cm überlappend nebeneinander legen.","Ein Ende 4–5 Mal um die andere Schnur wickeln und in der Mitte zwischen beiden Schnüren durchführen.","Mit dem anderen Ende in Gegenrichtung genauso verfahren, beide Enden laufen in entgegengesetzte Richtungen durch dieselbe Lücke.","Anfeuchten, langsam zusammenziehen, Enden kürzen."]],
+["Doppelter Fischerknoten","en:Double_fisherman's_knot","Schnüre verbinden, gut auch für Geflecht",["Die Schnüre parallel nebeneinander legen, die Enden zeigen in entgegengesetzte Richtungen.","Mit dem Ende der ersten Schnur zwei Wicklungen um beide Schnüre legen und durch die Schlaufen stecken.","Dasselbe mit der zweiten Schnur wiederholen.","Anfeuchten und an den Hauptschnüren ziehen, bis sich die beiden Knoten aneinanderschieben."]],
+["Albright-Knoten","en:Albright_knot","Geflecht mit dickerer Mono oder Fluorocarbon verbinden",["Am Ende der dickeren Schnur eine Schlaufe legen.","Die dünnere Schnur durch die Schlaufe stecken und etwa 10 Mal eng um beide Stränge der dickeren Schnur wickeln.","Das Ende wieder durch die Schlaufe zurückführen, auf der Seite, auf der es eingetreten ist.","Anfeuchten, langsam festziehen, Enden kürzen."]],
+["Chirurgenknoten","en:Surgeon's_knot","Schnelle Verbindung für Vorfach und Hauptschnur",["Beide Schnüre parallel legen.","Einen Überhandknoten mit beiden Schnüren binden und dabei die Enden ein zweites Mal durch die Schlaufe führen.","Anfeuchten und alle vier Enden gleichmäßig ziehen."]],
+["Snell-Knoten","en:Snell_knot","Haken mit Vorfach, für gerade Hakenführung",["Schnur durch das Öhr führen und etwa 15 cm als Ende am Schenkel entlang legen.","Unterhalb des Öhrs eine Schlaufe bilden.","Die Schlaufe 7–10 Mal eng um Hakenschenkel und Schnur wickeln.","Am Ende ziehen, bis die Wicklungen festsitzen, dann an der Hauptschnur festziehen und kürzen."]]];
+$("knots").innerHTML=KN.map(k=>`<details class="kn"><summary><b>${k[0]}</b><small>${k[2]}</small></summary><div class="kb"><ol>${k[3].map(x=>`<li>${x}</li>`).join("")}</ol></div></details>`).join("");
+document.querySelectorAll(".kn").forEach((d,i)=>d.addEventListener("toggle",async()=>{
+  if(!d.open||d.dataset.done)return; d.dataset.done=1;
+  const u=await img(KN[i][1]); if(u){const im=new Image(); im.alt=KN[i][0]; im.onload=()=>d.querySelector(".kb").prepend(im); im.src=u;}
+}));
+function tab(n){ [1,2,3,4].forEach(k=>{$("v"+k).hidden=k!==n; $("t"+k).setAttribute("aria-pressed",k===n);}); }
+$("t4").onclick=()=>tab(4);
+$("t3").onclick=()=>tab(3);
+const SAL="Tageslimit: 2 Salmoniden insgesamt (Forellen, Saiblinge, Huchen, Äschen, Renken)", RAU="Tageslimit: 1 Raubfisch, Hecht oder Zander", SON="Tageslimit: 3 Sonstige zusammen (Barbe, Nase, Nerfling, Rutte, Schied)", SIE="Tageslimit: 7 Stück je Art";
+const LIM={"Hecht":RAU,"Zander":RAU,"Äsche":SAL,"Bachforelle":SAL,"Regenbogenforelle":SAL,"Seeforelle":SAL,"Seesaibling":SAL,"Huchen":SAL,"Renke":SAL,"Karpfen":"Tageslimit: 2 Karpfen","Schleie":"Tageslimit: 2 Schleien","Barbe":SON,"Nase":SON,"Nerfling":SON,"Rutte":SON,"Schied":SON,"Elritze":SIE,"Hasel":SIE,"Edelkrebs (männl.)":SIE,"Edelkrebs (weibl.)":SIE};
+$("ms").innerHTML=FISH.map((f,i)=>`<option value="${i}">${f[0]}</option>`).join("");
+function mc(){
+  const f=FISH[$("ms").value], L=parseFloat($("ml").value), c=closed(f,getDate()), o=$("mo");
+  if(!(L>0)){ o.className="mres idle"; o.innerHTML="<p>Gib die gemessene Länge ein, dann erscheint das Ergebnis.</p>"; return; }
+  const min=f[4]; let cls,title,txt;
+  if(c){ cls="stop"; title="Schonzeit: zurücksetzen"; txt=`${f[0]} hat Schonzeit bis ${fmt(f[3])}, auch wenn der Fisch maßig ist.`; }
+  else if(min&&L<min){ cls="stop"; title="Untermaßig: zurücksetzen"; txt=`Mindestmaß ${min} cm, dein Fisch hat ${L} cm. Es fehlen ${(min-L).toFixed(1).replace(".0","")} cm.`; }
+  else { cls="ok"; title="Maßig und erlaubt"; txt=min?`Mindestmaß ${min} cm, dein Fisch hat ${L} cm (${(L-min).toFixed(1).replace(".0","")} cm darüber).`:`Für ${f[0]} gibt es kein Mindestmaß.`; }
+  const lim=!c&&!(min&&L<min)&&LIM[f[0]]?`<p>${LIM[f[0]]}.</p>`:"";
+  let bar=""; if(min){ const mx=Math.max(min,L)*1.25; bar=`<div class="bar"><i style="width:${Math.min(100,L/mx*100)}%"></i><u style="left:${min/mx*100}%"></u></div><div class="bl"><span>0 cm</span><span>Mindestmaß ${min} cm</span></div>`; }
+  o.className="mres "+cls; o.innerHTML=`<h3>${title}</h3><p>${txt}</p>${lim}${bar}`;
+}
+const MODEL="claude-sonnet-5-5";
+const OTHER=["Aal","Aitel","Brachse","Flussbarsch","Giebel","Gründling","Güster","Kaulbarsch","Laube","Rotauge","Rotfeder","Schmerle","Zährte"];
+const GESCH=["Karausche","Bitterling","Mühlkoppe","Strömer","Sterlet","Stör","Zingel","Zobel","Zope","Sichling","Schneider","Schrätzer","Steinbeißer","Perlfisch","Schlammpeitzger","Frauennerfling","Mairenke","Kilch","Steinkrebs","Neunauge"];
+const esc=t=>String(t||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function goMass(i){ $("ms").value=i; tab(3); $("ml").focus(); mc(); }
+try{ $("ak").value=localStorage.getItem("akey")||""; }catch(e){}
+$("aks").onclick=()=>{ try{ localStorage.setItem("akey",$("ak").value.trim()); $("po").className="mres ok"; $("po").innerHTML="<p>Schlüssel gespeichert.</p>"; }catch(e){ $("po").innerHTML="<p>Speichern im Browser nicht möglich.</p>"; } };
+function shrink(file){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",.85));};im.onerror=rej;im.src=u;});}
+$("pf").onchange=()=>{ const f=$("pf").files[0]; if(!f)return; const pp=$("pp"); pp.src=URL.createObjectURL(f); pp.style.display="block"; };
+function showResult(r){
+  const o=$("po"), art=(r.art||"").trim(), conf=r.sicherheit||"niedrig";
+  const tag=`<span class="tag ${conf==="hoch"?"ok":"stop"}">Sicherheit: ${esc(conf)}</span>`;
+  const mk=`<p>${esc(r.merkmale)}</p>`;
+  const warn=conf==="hoch"?"":"<p><b>Unsicher: Prüfe die Merkmale selbst. Im Zweifel zurücksetzen.</b></p>";
+  const i=FISH.findIndex(f=>f[0]===art);
+  if(art==="Edelkrebs"){ o.className="mres stop"; o.innerHTML=`<h3>Edelkrebs ${tag}</h3>${mk}<p>Mindestmaß 12 cm. Männliche Tiere: keine Schonzeit. Weibliche Tiere: Schonzeit 01.10.–31.07. Eiertragende Weibchen und andere Krebsarten (z. B. Steinkrebs, ganzjährig geschont) immer zurücksetzen.</p>${warn}`; return; }
+  if(i>=0){ const f=FISH[i], c=closed(f,getDate());
+    o.className="mres "+(c?"stop":"ok");
+    o.innerHTML=`<h3>${f[0]} ${tag}</h3>${mk}<p>${c?`<b>Schonzeit bis ${fmt(f[3])}: zurücksetzen.</b>`:"Heute nicht in der Schonzeit."} ${f[2]?`Schonzeit ${f[2]}.–${f[3]}.`:"Keine Schonzeit."} ${f[4]?`Mindestmaß ${f[4]} cm.`:"Kein Mindestmaß."}</p>${warn}<button type="button" onclick="goMass(${i})">Länge prüfen</button>`; return; }
+  if(OTHER.includes(art)){ o.className="mres ok"; o.innerHTML=`<h3>${esc(art)} ${tag}</h3>${mk}<p>Im Beiblatt ohne Schonzeit und ohne Mindestmaß. Tageslimit: 7 Stück je Art.</p>${warn}`; return; }
+  if(GESCH.includes(art)){ o.className="mres stop"; o.innerHTML=`<h3>${esc(art)} ${tag}</h3>${mk}<p><b>Ganzjährig geschont: sofort und schonend zurücksetzen.</b></p>${warn}`; return; }
+  o.className="mres idle"; o.innerHTML=`<h3>Nicht sicher bestimmt</h3>${mk}<p>Im Zweifel den Fisch schonend zurücksetzen. Mach ein Foto von der Seite, am besten mit ganzem Körper und Flossen.</p>`;
+}
+$("pb").onclick=async()=>{
+  const o=$("po"), file=$("pf").files[0], key=$("ak").value.trim();
+  if(!file){ o.className="mres idle"; o.innerHTML="<p>Bitte zuerst ein Foto wählen.</p>"; return; }
+  if(!key){ o.className="mres stop"; o.innerHTML="<p>Bitte unter „Einstellungen“ deinen API-Schlüssel eintragen und speichern.</p>"; $("kb2").open=true; return; }
+  o.className="mres idle"; o.innerHTML="<p>Erkenne Fisch …</p>"; $("pb").disabled=true;
+  try{
+    const data=(await shrink(file)).split(",")[1];
+    const names=[...new Set(FISH.map(f=>f[0].replace(/ \(.*\)/,"")))].concat(OTHER,GESCH).join(", ");
+    const prompt=`Bestimme die Fischart auf dem Foto. Es geht um Gewässer in Bayern. Wähle die Art ausschließlich aus dieser Liste: ${names}. Wenn das Foto keinen Fisch zeigt oder du dir nicht halbwegs sicher bist, antworte mit "unbekannt". Antworte nur mit JSON ohne weiteren Text: {"art":"Name aus der Liste oder unbekannt","sicherheit":"hoch|mittel|niedrig","merkmale":"zwei kurze deutsche Sätze: welche sichtbaren Merkmale für die Art sprechen und womit sie verwechselt werden könnte"}`;
+    const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:MODEL,max_tokens:500,messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:"image/jpeg",data}},{type:"text",text:prompt}]}]})});
+    if(r.status===401){ o.className="mres stop"; o.innerHTML="<p>API-Schlüssel ungültig. Prüfe ihn unter „Einstellungen“.</p>"; return; }
+    if(!r.ok){ o.className="mres stop"; o.innerHTML=`<p>Die Anfrage ist fehlgeschlagen (Fehler ${r.status}). Prüfe Guthaben und Schlüssel.</p>`; return; }
+    const j=await r.json(), txt=j.content.map(x=>x.text||"").join("").replace(/```json|```/g,"").trim();
+    showResult(JSON.parse(txt.slice(txt.indexOf("{"),txt.lastIndexOf("}")+1)));
+  }catch(e){ o.className="mres stop"; o.innerHTML="<p>Erkennung nicht möglich. Prüfe deine Internetverbindung und versuche es mit einem anderen Foto.</p>"; }
+  finally{ $("pb").disabled=false; }
+};
+$("ms").onchange=mc; $("ml").oninput=mc; $("d").addEventListener("change",mc); mc();
+$("t1").onclick=()=>tab(1); $("t2").onclick=()=>tab(2);
 document.querySelectorAll(".wchip").forEach(b=>b.onclick=()=>{water=b.dataset.w;document.querySelectorAll(".wchip").forEach(x=>x.setAttribute("aria-pressed",x===b));bait();});
 setInterval(bait,30000);
 document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));render();});
