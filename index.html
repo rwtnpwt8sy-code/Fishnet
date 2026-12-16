@@ -111,6 +111,20 @@ dialog::backdrop{background:rgba(11,43,46,.75)}
 .keybox input{width:100%;margin-top:8px}
 .mres .tag{margin-left:6px;vertical-align:2px}
 .mres button{margin-top:10px;background:var(--deep);color:#fff}
+.tl{position:relative;height:16px;background:var(--mist);border-radius:99px;margin:14px 0 4px}
+.tl i{position:absolute;top:0;bottom:0;background:var(--ok);border-radius:99px;opacity:.75}
+.tl u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
+.bz p{font-size:.93rem;margin-top:6px}.bz h3{font-family:var(--head);font-size:1.1rem;margin-top:16px}
+.rig svg{width:100%;max-width:260px;height:auto;display:block;margin:10px auto 0;background:var(--mist);border-radius:12px}
+.fab{position:fixed;right:16px;bottom:18px;width:54px;height:54px;border-radius:50%;padding:0;font-size:1.5rem;box-shadow:0 8px 22px -8px rgba(11,43,46,.7);z-index:20}
+.fbtn{background:var(--mist);color:var(--ink);padding:10px 16px;border-radius:99px}
+.st svg{width:100%;max-width:240px;height:auto;display:block;margin:6px 0 4px;background:var(--mist);border-radius:10px}
+.kb li{margin-top:12px}
+.stp svg{width:100%;max-width:360px;background:var(--mist);border-radius:12px;display:block;margin:10px 0 0}
+.sc{font-size:.95rem;margin-top:8px;min-height:3.4em}
+.sbar{display:flex;gap:8px;align-items:center;margin-top:6px}
+.sbar span{font-size:.85rem;color:var(--muted);flex:1;text-align:center}
+.pr{font-family:var(--head);font-weight:700;font-size:1.15rem;margin-top:12px!important;line-height:1.3}
 </style>
 </head>
 <body>
@@ -138,6 +152,8 @@ dialog::backdrop{background:rgba(11,43,46,.75)}
   <button class="tab" id="t2" aria-pressed="false">Knoten</button>
   <button class="tab" id="t3" aria-pressed="false">Maßband</button>
   <button class="tab" id="t4" aria-pressed="false">Foto</button>
+  <button class="tab" id="t5" aria-pressed="false">Montagen</button>
+  <button class="tab" id="t6" aria-pressed="false">Beißzeiten</button>
 </nav>
 <div id="v1">
 <section class="panel" id="bait" hidden>
@@ -178,7 +194,7 @@ dialog::backdrop{background:rgba(11,43,46,.75)}
 </section></div>
 <div id="v2" hidden><section class="panel">
   <h2>Wichtige Angelknoten</h2>
-  <p class="lead">Tippe auf einen Knoten für Bild und Anleitung. Immer anfeuchten, langsam festziehen und vor dem Angeln einmal kräftig auf Zug testen.</p>
+  <p class="lead">Tippe auf einen Knoten für Anleitung mit Skizzen zu jedem Schritt (blau = Hauptschnur, orange = Ende). Immer anfeuchten, langsam festziehen und vor dem Angeln einmal kräftig auf Zug testen.</p>
   <div id="knots"></div>
   <p class="note">Bilder: Wikipedia. Die Anleitungen sind verkürzt, bei Unsicherheit lohnt sich ein Video oder Probebinden zu Hause.</p>
 </section></div>
@@ -205,7 +221,24 @@ dialog::backdrop{background:rgba(11,43,46,.75)}
     <button class="pbtn" id="aks" type="button">Schlüssel speichern</button>
   </details>
   <p class="note">Die Erkennung ist ein Vorschlag und kann falsch sein, vor allem bei ähnlichen Weißfischen und Forellen. Prüfe die Bestimmungsmerkmale im Reiter „Fische &amp; Köder“. Im Zweifel den Fisch schonend zurücksetzen. Schonzeit und Mindestmaß stammen aus dem Beiblatt, nicht von der KI.</p>
-</section></div></main>
+</section></div>
+<div id="v5" hidden><section class="panel">
+  <h2>Montagen</h2>
+  <p class="lead">Tippe auf eine Montage für Skizze und Aufbau. Nach dem Beiblatt: Pro Rute nur eine Anbissstelle, beim Spinn- und Fliegenfischen nur eine Rute, auf Raubfische nur mit einer Rute.</p>
+  <div id="rigs"></div>
+</section></div>
+<div id="v6" hidden><section class="panel bz">
+  <h2>Beißzeiten</h2>
+  <p class="lead">Faustregeln aus Sonnenstand, Mond, Luftdruck und Wind für den eingegebenen Ort. Keine Garantie, aber ein guter Anhaltspunkt.</p>
+  <div id="bzo"><p>Wetter wird geladen …</p></div>
+</section></div>
+<button class="fab" id="fab" type="button" aria-label="Wusstest du schon?">💡</button>
+<dialog id="fk" aria-labelledby="fh">
+  <button class="dclose" id="fx" type="button">Schließen</button>
+  <div class="dbody"><span class="tag ok" id="fc"></span><h2 id="fh">Wusstest du schon?</h2>
+    <p id="ft" style="font-size:1.05rem;margin-top:8px"></p>
+    <div style="display:flex;gap:8px;margin-top:18px"><button class="fbtn" id="fp" type="button">Zurück</button><button class="fbtn" id="fn" type="button">Nächster Fakt</button></div></div>
+</dialog></main>
 
 <dialog id="dlg" aria-labelledby="dn">
   <button class="dclose" id="dx" type="button">Schließen</button>
@@ -270,8 +303,8 @@ async function load(name){
     const g=await (await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=de&name="+encodeURIComponent(name))).json();
     if(!g.results){ $("msg").textContent="Ort nicht gefunden. Prüfe die Schreibweise."; return; }
     const p=g.results[0];
-    const w=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=cloud_cover,temperature_2m,apparent_temperature,weather_code,wind_speed_10m,surface_pressure,precipitation&daily=sunrise,sunset,weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4`)).json();
-    const cur=w.current, [txt,ico]=wmo(cur.weather_code); WX=w; bait();
+    const w=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=cloud_cover,temperature_2m,apparent_temperature,weather_code,wind_speed_10m,surface_pressure,precipitation&daily=sunrise,sunset,weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4&hourly=surface_pressure&past_hours=6&forecast_hours=1`)).json();
+    const cur=w.current, [txt,ico]=wmo(cur.weather_code); WX=w; bait(); biss();
     $("place").textContent=[p.name,p.admin1,p.country].filter(Boolean).join(", ");
     $("wx").hidden=false; $("t").textContent=Math.round(cur.temperature_2m);
     $("c").textContent=ico+" "+txt; $("feel").textContent="Gefühlt "+Math.round(cur.apparent_temperature)+" °C";
@@ -377,12 +410,56 @@ const KN=[
 ["Albright-Knoten","en:Albright_knot","Geflecht mit dickerer Mono oder Fluorocarbon verbinden",["Am Ende der dickeren Schnur eine Schlaufe legen.","Die dünnere Schnur durch die Schlaufe stecken und etwa 10 Mal eng um beide Stränge der dickeren Schnur wickeln.","Das Ende wieder durch die Schlaufe zurückführen, auf der Seite, auf der es eingetreten ist.","Anfeuchten, langsam festziehen, Enden kürzen."]],
 ["Chirurgenknoten","en:Surgeon's_knot","Schnelle Verbindung für Vorfach und Hauptschnur",["Beide Schnüre parallel legen.","Einen Überhandknoten mit beiden Schnüren binden und dabei die Enden ein zweites Mal durch die Schlaufe führen.","Anfeuchten und alle vier Enden gleichmäßig ziehen."]],
 ["Snell-Knoten","en:Snell_knot","Haken mit Vorfach, für gerade Hakenführung",["Schnur durch das Öhr führen und etwa 15 cm als Ende am Schenkel entlang legen.","Unterhalb des Öhrs eine Schlaufe bilden.","Die Schlaufe 7–10 Mal eng um Hakenschenkel und Schnur wickeln.","Am Ende ziehen, bis die Wicklungen festsitzen, dann an der Hauptschnur festziehen und kürzen."]]];
-$("knots").innerHTML=KN.map(k=>`<details class="kn"><summary><b>${k[0]}</b><small>${k[2]}</small></summary><div class="kb"><ol>${k[3].map(x=>`<li>${x}</li>`).join("")}</ol></div></details>`).join("");
+const mm=d=>`<path d="${d}" stroke="#1d5a8a" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+const tt=d=>`<path d="${d}" stroke="#d9772b" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+const L=(x,y,t)=>`<text x="${x}" y="${y}" font-size="8" fill="#12302f" font-family="sans-serif">${t}</text>`;
+const EYE='<circle cx="96" cy="26" r="8" stroke="#6d7c7e" stroke-width="2.4" fill="none"/><path d="M96 34V66" stroke="#6d7c7e" stroke-width="2.4"/>';
+const HJ='<path d="M60 6V44q0 14 13 14q13 0 13-14" stroke="#6d7c7e" stroke-width="2.6" fill="none"/>';
+const ticks=(x,n,y1,y2,f=tt,g=8)=>f(Array.from({length:n},(_,i)=>`M${x+i*g} ${y1}l5 ${y2-y1}`).join(""));
+const SK=b=>`<svg viewBox="0 0 120 70" role="img" aria-label="Skizze">${b}</svg>`;
+const KD=[
+[SK(EYE+mm("M4 62Q60 58 94 28")+tt("M94 28Q108 22 116 10")+L(4,52,"Hauptschnur")+L(84,8,"Ende")),
+ SK(EYE+mm("M4 62Q60 58 90 30")+ticks(26,6,40,66)+L(26,34,"5–7 Wicklungen")),
+ SK(EYE+mm("M4 62Q60 58 90 30")+ticks(34,4,44,66)+`<ellipse cx="82" cy="38" rx="9" ry="6" stroke="#1d5a8a" stroke-width="2.4" fill="none"/>`+tt("M64 50L78 40L90 34")+L(60,20,"Ende durch Schlaufe")),
+ null,
+ SK(EYE+mm("M4 62Q60 58 90 30")+ticks(60,4,40,62,tt,6)+L(8,20,"anfeuchten, festziehen"))],
+[SK(EYE+mm("M4 60Q60 56 94 30Q110 8 112 26Q112 38 100 34")+mm("M4 66Q60 62 98 34")+L(4,50,"Schnur doppelt")),
+ SK(mm("M6 46C30 46 50 14 60 30C70 46 40 50 38 32C36 14 70 16 114 44")+mm("M6 52C30 52 50 20 60 36C70 52 40 56 38 38C36 20 70 22 114 50")+L(4,66,"lockerer Überhandknoten")),
+ SK(HJ+mm("M60 40V12Q44 12 44 26Q44 40 60 40")+mm("M60 40V12Q76 12 76 26Q76 40 60 40")+L(4,66,"Schlaufe über den Haken")),
+ SK(HJ+mm("M60 6V20")+`<circle cx="60" cy="24" r="5" stroke="#1d5a8a" stroke-width="2.6" fill="none"/>`+L(4,66,"festziehen, Ende kürzen"))],
+[SK(mm("M4 28H80")+tt("M40 44H116")+L(4,16,"Schnur 1")+L(84,60,"Schnur 2")),
+ SK(tt("M30 44H116")+mm("M4 28H70")+ticks(40,4,24,52,mm,8)+L(4,66,"4–5 Wicklungen, Ende zurück")),
+ SK(mm("M4 28H70")+tt("M30 44H116")+ticks(40,3,24,52,mm,8)+ticks(78,3,24,52,tt,8)+`<circle cx="72" cy="36" r="3" fill="#2f8f5b"/>`+L(4,66,"beide Enden durch dieselbe Lücke")),
+ SK(mm("M4 38H50")+tt("M70 38H116")+mm("M50 38l4-8l4 16l4-16l4 16l4-8")+L(4,60,"anfeuchten, zusammenziehen"))],
+[SK(mm("M4 28H90")+tt("M30 44H116")+L(4,16,"Enden zeigen auseinander")),
+ SK(mm("M4 28H70")+tt("M30 44H116")+ticks(40,2,20,52,mm,9)+L(4,66,"2 Wicklungen mit Ende 1")),
+ SK(mm("M4 28H90")+tt("M30 44H116")+ticks(40,2,20,52,mm,9)+ticks(78,2,20,52,tt,9)+L(4,66,"2 Wicklungen mit Ende 2")),
+ SK(mm("M4 36H44")+tt("M76 36H116")+ticks(44,2,28,46,mm,8)+ticks(60,2,28,46,tt,8)+L(4,62,"ziehen, Knoten schieben zusammen"))],
+[SK(mm("M4 38H70")+mm("M70 38Q94 38 94 28Q94 18 70 18H28")+L(4,56,"dicke Schnur mit Schlaufe")),
+ SK(mm("M4 34H70Q94 34 94 25Q94 16 70 16H30")+tt("M116 25H80")+ticks(36,4,12,40,tt,8)+L(4,56,"dünne Schnur wickeln")),
+ SK(mm("M4 34H70Q94 34 94 25Q94 16 70 16H30")+ticks(36,4,12,40,tt,8)+tt("M36 12Q60 2 96 10Q104 18 90 26")+L(4,56,"Ende durch die Schlaufe")),
+ SK(mm("M4 28H46")+tt("M80 28H116")+ticks(46,4,20,36,tt,7)+L(4,56,"anfeuchten, festziehen"))],
+[SK(mm("M4 28H80")+tt("M40 44H116")+L(4,16,"beide Schnüre parallel")),
+ SK(mm("M4 36C30 36 40 10 56 18C72 26 50 44 40 34C34 26 54 20 80 36")+tt("M116 36C90 36 80 10 64 18C48 26 70 44 80 34")+L(4,62,"Überhandknoten, 2. Durchgang")),
+ SK(mm("M4 38H46")+tt("M74 38H116")+`<circle cx="60" cy="38" r="10" stroke="#12302f" stroke-width="2.4" fill="none"/>`+L(4,62,"gleichmäßig ziehen"))],
+[SK(EYE+mm("M4 62Q40 58 90 30")+tt("M90 30L98 66")+L(4,50,"Ende am Schenkel")),
+ SK(EYE+mm("M4 62Q40 58 90 32Q104 20 106 52Q100 66 84 60")+L(4,50,"Schlaufe unter dem Öhr")),
+ SK(EYE+ticks(88,5,38,64,mm,4)+mm("M4 62Q40 58 88 40")+L(4,50,"7–10 Wicklungen am Schenkel")),
+ SK(EYE+ticks(88,5,38,64,mm,4)+mm("M4 62Q40 58 88 40")+L(4,20,"ziehen, bis alles fest sitzt"))]];
+function stp(el,k){
+  const sv=KD[k], tx=KN[k][3]; let i=0;
+  el.innerHTML=`<div class="sv"></div><p class="sc"></p><div class="sbar"><button class="fbtn" type="button">Zurück</button><span></span><button class="fbtn" type="button">Weiter</button></div>`;
+  const [b0,b1]=el.querySelectorAll("button"), show=()=>{ el.querySelector(".sv").innerHTML=sv[i]||""; el.querySelector(".sc").textContent=tx[i]||""; el.querySelector(".sbar span").textContent="Schritt "+(i+1)+" von "+tx.length; b0.disabled=i===0; b1.disabled=i>=tx.length-1; };
+  b0.onclick=()=>{i--;show();}; b1.onclick=()=>{i++;show();}; show();
+}
+$("knots").innerHTML=KN.map((k,i)=>`<details class="kn"><summary><b>${k[0]}</b><small>${k[2]}</small></summary><div class="kb">${KD[i]?'<div class="stp"></div>':`<ol>${k[3].map(x=>`<li>${x}</li>`).join("")}</ol>`}</div></details>`).join("");
+document.querySelectorAll(".kn").forEach((d,i)=>{const e=d.querySelector(".stp"); if(e)stp(e,i);});
 document.querySelectorAll(".kn").forEach((d,i)=>d.addEventListener("toggle",async()=>{
   if(!d.open||d.dataset.done)return; d.dataset.done=1;
-  const u=await img(KN[i][1]); if(u){const im=new Image(); im.alt=KN[i][0]; im.onload=()=>d.querySelector(".kb").prepend(im); im.src=u;}
+  const u=await img(KN[i][1]); if(u){const im=new Image(); im.alt=KN[i][0]; im.onload=()=>d.querySelector(".kb")[d.querySelector(".stp")?"append":"prepend"](im); im.src=u;}
 }));
-function tab(n){ [1,2,3,4].forEach(k=>{$("v"+k).hidden=k!==n; $("t"+k).setAttribute("aria-pressed",k===n);}); $("t"+n).scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"}); }
+function tab(n){ [1,2,3,4,5,6].forEach(k=>{$("v"+k).hidden=k!==n; $("t"+k).setAttribute("aria-pressed",k===n);}); $("t"+n).scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"}); }
+$("t5").onclick=()=>tab(5); $("t6").onclick=()=>tab(6);
 $("t4").onclick=()=>tab(4);
 $("t3").onclick=()=>tab(3);
 const SAL="Tageslimit: 2 Salmoniden insgesamt (Forellen, Saiblinge, Huchen, Äschen, Renken)", RAU="Tageslimit: 1 Raubfisch, Hecht oder Zander", SON="Tageslimit: 3 Sonstige zusammen (Barbe, Nase, Nerfling, Rutte, Schied)", SIE="Tageslimit: 7 Stück je Art";
@@ -397,7 +474,9 @@ function mc(){
   else { cls="ok"; title="Maßig und erlaubt"; txt=min?`Mindestmaß ${min} cm, dein Fisch hat ${L} cm (${(L-min).toFixed(1).replace(".0","")} cm darüber).`:`Für ${f[0]} gibt es kein Mindestmaß.`; }
   const lim=!c&&!(min&&L<min)&&LIM[f[0]]?`<p>${LIM[f[0]]}.</p>`:"";
   let bar=""; if(min){ const mx=Math.max(min,L)*1.25; bar=`<div class="bar"><i style="width:${Math.min(100,L/mx*100)}%"></i><u style="left:${min/mx*100}%"></u></div><div class="bl"><span>0 cm</span><span>Mindestmaß ${min} cm</span></div>`; }
-  o.className="mres "+cls; o.innerHTML=`<h3>${title}</h3><p>${txt}</p>${lim}${bar}`;
+  const GOOD=["Petri Heil! Schöner Fang, weiter so!","Petri Heil! Das ist ein sauberer Fang.","Stark gemacht, Petri Heil! Weiter so!","Schöner Fisch! Das war ein guter Tag am Wasser."], BIG=["Kapitaler Fang, Petri Heil! Ein Foto ist Pflicht.","Wow, was für ein Brocken! Petri Heil!"];
+  const big=min&&L>=min*1.5, pool=big?BIG:GOOD, pr=cls==="ok"?`<p class="pr">🎣 ${pool[(Math.floor(L*2)+Number($("ms").value))%pool.length]}</p>`:"";
+  o.className="mres "+cls; o.innerHTML=`<h3>${title}</h3>${pr}<p>${txt}</p>${lim}${bar}`;
 }
 const MODEL="claude-sonnet-5-5";
 const OTHER=["Aal","Aitel","Brachse","Flussbarsch","Giebel","Gründling","Güster","Kaulbarsch","Laube","Rotauge","Rotfeder","Schmerle","Zährte"];
@@ -439,6 +518,49 @@ $("pb").onclick=async()=>{
   }catch(e){ o.className="mres stop"; o.innerHTML="<p>Erkennung nicht möglich. Prüfe deine Internetverbindung und versuche es mit einem anderen Foto.</p>"; }
   finally{ $("pb").disabled=false; }
 };
+const TXT=(x,y,t)=>`<text x="${x}" y="${y}" font-size="9" fill="#12302f" font-family="sans-serif">${t}</text>`;
+const WATER='<rect x="0" y="62" width="160" height="118" fill="#cfe6e9"/>', GROUND='<rect x="0" y="160" width="160" height="20" fill="#cdb98f"/>';
+const HOOK=(x,y)=>`<path d="M${x} ${y}v10q0 8 -7 7q-5 -1 -4 -6" stroke="#6d7c7e" stroke-width="2" fill="none"/>`;
+const RIGS=[
+["Posenmontage","Friedfische und Forellen, besonders in Stillwasser und langsamer Strömung",
+ `<svg viewBox="0 0 160 180" role="img" aria-label="Skizze Posenmontage">${WATER}${GROUND}<path d="M70 0V48M70 66V128" stroke="#444" stroke-width="1.5"/><rect x="66" y="46" width="8" height="10" rx="3" fill="#d9442b"/><ellipse cx="70" cy="62" rx="7" ry="9" fill="#f2d21b" stroke="#444"/><circle cx="70" cy="92" r="3" fill="#555"/><circle cx="70" cy="101" r="3" fill="#555"/><circle cx="70" cy="110" r="3" fill="#555"/>${HOOK(70,128)}<circle cx="66" cy="148" r="4" fill="#b3593e"/>${TXT(84,40,"Pose")}${TXT(84,96,"Bleischrote")}${TXT(84,130,"Vorfach")}${TXT(84,152,"Haken mit Köder")}</svg>`,
+ ["Stopper und kleine Perle auf die Hauptschnur schieben, dann die Pose aufstecken.","Bleischrote verteilen, bis nur noch die Antenne der Pose herausschaut.","Vorfach mit Haken anknoten, Länge etwa 30–60 cm.","Stopper so verschieben, dass der Köder knapp über Grund oder in der Fresstiefe hängt."]],
+["Grundmontage (Laufblei)","Karpfen, Schleie, Aal und Köderfisch auf Zander oder Hecht",
+ `<svg viewBox="0 0 160 180" role="img" aria-label="Skizze Grundmontage">${WATER}${GROUND}<path d="M60 0V104" stroke="#444" stroke-width="1.5"/><circle cx="60" cy="56" r="3" fill="#d9442b"/><path d="M60 74q-9 10 -9 18a9 9 0 0 0 18 0q0 -8 -9 -18z" fill="#7b8a8c" stroke="#444"/><circle cx="60" cy="100" r="3" fill="#444"/><path d="M60 106L112 146" stroke="#444" stroke-width="1.5"/>${HOOK(112,146).replace("M112","M112")}<circle cx="104" cy="162" r="4" fill="#b3593e"/>${TXT(70,52,"Stopper")}${TXT(74,86,"Laufblei")}${TXT(70,118,"Wirbel")}${TXT(112,134,"Vorfach")}</svg>`,
+ ["Laufblei auf die Hauptschnur fädeln, danach eine Perle als Puffer.","Wirbel anknoten, Vorfach von 30–60 cm einhängen.","Haken mit Boilie, Wurm oder Köderfisch bestücken und auswerfen.","Schnur straffen und die Rutenspitze oder einen Bissanzeiger beobachten."]],
+["Feedermontage","Weißfische, Brachsen und Barben, auch in der Strömung",
+ `<svg viewBox="0 0 160 180" role="img" aria-label="Skizze Feedermontage">${WATER}${GROUND}<path d="M0 24L60 128" stroke="#444" stroke-width="1.5"/><rect x="52" y="128" width="20" height="24" rx="4" fill="#9aa9ab" stroke="#444"/><circle cx="58" cy="136" r="1.6" fill="#444"/><circle cx="66" cy="136" r="1.6" fill="#444"/><circle cx="58" cy="144" r="1.6" fill="#444"/><circle cx="66" cy="144" r="1.6" fill="#444"/><path d="M72 140H124" stroke="#444" stroke-width="1.5"/>${HOOK(124,140)}<circle cx="120" cy="158" r="4" fill="#f0c431"/>${TXT(44,122,"Futterkorb")}${TXT(80,134,"Vorfach 40–100 cm")}${TXT(100,176,"Haken mit Köder")}</svg>`,
+ ["Futterkorb mit feuchtem Grundfutter füllen.","Vorfach mit Haken an den Korb oder die Gleitschlaufe hängen.","Immer an dieselbe Stelle auswerfen, damit ein Futterplatz entsteht.","Die Rutenspitze beobachten: Zittern und Nicken bedeuten einen Biss."]],
+["Spinnfischen mit Stahlvorfach","Hecht, auch Zander und Barsch auf Kunstköder",
+ `<svg viewBox="0 0 160 180" role="img" aria-label="Skizze Spinnmontage">${WATER}<path d="M70 0V70" stroke="#444" stroke-width="1.5"/><circle cx="70" cy="70" r="4" fill="none" stroke="#444" stroke-width="2"/><path d="M70 74V104" stroke="#8a9a9c" stroke-width="2.5"/><path d="M40 122Q60 106 98 114Q116 118 118 124Q112 134 94 134Q58 138 40 122Z" fill="#c3ccce" stroke="#6d7c7e"/><path d="M38 124L28 116L30 132Z" fill="#d98a3d"/><circle cx="104" cy="122" r="2.4" fill="#fff" stroke="#111"/><path d="M70 104Q70 112 80 114" stroke="#8a9a9c" stroke-width="2.5" fill="none"/>${TXT(80,60,"Hauptschnur")}${TXT(80,92,"Stahlvorfach 30–50 cm")}${TXT(48,152,"Kunstköder")}${TXT(80,74,"Karabiner")}</svg>`,
+ ["Karabiner oder Wirbel an die Hauptschnur knoten.","Stahl- oder Titanvorfach einhängen, denn Hechtzähne durchtrennen dünne Schnur.","Köder einhängen und beim Einholen variieren (schnell, langsam, mit Pausen).","Hakenlöser, Maßband und Kescher bereithalten."]]];
+$("rigs").innerHTML=RIGS.map(r=>`<details class="kn rig"><summary><b>${r[0]}</b><small>${r[1]}</small></summary><div class="kb">${r[2]}<ol>${r[3].map(x=>`<li>${x}</li>`).join("")}</ol></div></details>`).join("");
+const hhmm=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");};
+function moon(){const P=29.530588853,age=((((Date.now()-Date.UTC(2000,0,6,18,14))/864e5)%P)+P)%P,il=Math.round((1-Math.cos(2*Math.PI*age/P))/2*100);
+  const ph=[[1.85,"Neumond","🌑"],[5.54,"Zunehmende Sichel","🌒"],[9.22,"Erstes Viertel","🌓"],[12.91,"Zunehmender Mond","🌔"],[16.61,"Vollmond","🌕"],[20.3,"Abnehmender Mond","🌖"],[23.99,"Letztes Viertel","🌗"],[27.68,"Abnehmende Sichel","🌘"],[99,"Neumond","🌑"]].find(x=>age<x[0]);return {n:ph[1],e:ph[2],il,near:age<2.5||age>27||(age>13.3&&age<16.3)};}
+function biss(){
+  if(!WX)return; const w=WX, tz=w.timezone, n=nowIn(tz), sr=tmin(w.daily.sunrise[0]), ss=tmin(w.daily.sunset[0]);
+  const win=[[sr-60,sr+120],[ss-120,ss+60]], m=moon(), c=w.current;
+  const arr=w.hourly&&w.hourly.surface_pressure, diff=arr&&arr.length>1?arr[arr.length-1]-arr[0]:null;
+  let pt="Kein Druckverlauf verfügbar.";
+  if(diff!==null){ pt=diff<=-6?"Der Luftdruck fällt stark. Oft kommt ein Wetterumschwung, Fische können vorher aktiv sein, danach folgt häufig eine Pause.":diff<=-2?"Der Luftdruck fällt langsam. Unter Anglern gilt das als beißfreundlich.":diff<2?"Der Luftdruck ist stabil. Das bedeutet meist gleichmäßiges, ruhiges Beißen.":"Der Luftdruck steigt. Gleich nach dem Anstieg beißen Fische oft zögerlicher."; }
+  const wind=c.wind_speed_10m, wt=wind<20?"Leichter Wind macht Fische oft aktiver.":"Starker Wind erschwert Posenfischen und Bissanzeige, Windseite mit Futter kann trotzdem lohnen.";
+  const seg=win.map(([a,b])=>`<i style="left:${Math.max(0,a)/14.4}%;width:${(Math.min(1440,b)-Math.max(0,a))/14.4}%"></i>`).join("");
+  $("bzo").innerHTML=`<h3>Beste Zeiten heute</h3><p>Morgens <b>${hhmm(win[0][0])}–${hhmm(win[0][1])}</b> Uhr, abends <b>${hhmm(win[1][0])}–${hhmm(win[1][1])}</b> Uhr (rund um Sonnenauf- und -untergang).</p>
+  <div class="tl">${seg}<u style="left:${n/14.4}%"></u></div><div class="bl"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div>
+  <h3>Mond: ${m.e} ${m.n} (${m.il} % beleuchtet)</h3><p>${m.near?"Rund um Voll- und Neumond sollen viele Fische aktiver sein.":"Zwischen den Mondphasen sind die Effekte schwächer."} Das ist Anglererfahrung, wissenschaftlich ist es umstritten.</p>
+  <h3>Luftdruck: ${Math.round(c.surface_pressure)} hPa${diff!==null?` (${diff>0?"+":""}${diff.toFixed(1)} in 6 Std.)`:""}</h3><p>${pt}</p>
+  <h3>Wind und Himmel</h3><p>${Math.round(wind)} km/h, Bewölkung ${c.cloud_cover} %. ${wt} Bedeckter Himmel hilft vor allem Raubfischen, die dann auch tagsüber jagen.</p>`;
+}
+setInterval(biss,60000);
+const FACTS=[["Lustig","Der Karpfen hat keinen richtigen Magen. Er frisst deshalb oft in kleinen Portionen, aber fast ständig."],["Lustig","Die Schleie galt früher als „Doktorfisch“. Der Volksglaube sagte, ihr Schleim heile andere Fische."],["Lustig","Wird eine Elritze verletzt, setzt sie einen Schreckstoff frei. Artgenossen in der Nähe flüchten dann sofort."],["Lustig","Fische haben meist keine Augenlider. Sie schlafen nicht wie wir, sondern ruhen mit offenen Augen."],["Lustig","Die große Rückenflosse der Äsche heißt „Fahne“. Daher kommt ihr Spitzname „Fahnenträger“."],["Wissen","Die Rutte (Quappe) ist der einzige Süßwasserfisch aus der Familie der Dorsche. Sie laicht mitten im Winter."],["Wissen","Der Huchen gilt als größter reiner Süßwasser-Lachsfisch. Er lebt in großen Flüssen wie der Donau und ihren Zuflüssen."],["Wissen","Aale wandern zum Laichen bis in die Sargassosee im Atlantik, mehrere Tausend Kilometer entfernt."],["Wissen","Zander haben eine reflektierende Schicht im Auge. Damit sehen sie auch in trübem Wasser und in der Dämmerung gut."],["Wissen","Mit dem Seitenlinienorgan spüren Fische feinste Druckwellen. Schritte am Ufer verraten dich deshalb schneller als dein Schatten."],["Wissen","Die Regenbogenforelle stammt ursprünglich aus Nordamerika und wurde in Europa eingeführt."],["Tipp","Nasse Hände schonen die Schleimhaut des Fisches. Fasse Fische, die du zurücksetzt, nur kurz und nass an."],["Tipp","Im Winter stehen viele Fische tief und träge. Führe Köder dann langsam und nah am Grund."],["Tipp","Hakenlöser, Landehilfe (Kescher) und Maßband musst du laut Beiblatt immer dabeihaben."],["Tipp","Gefangene Fische dürfen laut Beiblatt nicht zum späteren Austauschen im Wasser gehalten werden."]];
+let fi=Math.floor(Math.random()*FACTS.length);
+function fact(){ $("fc").textContent=FACTS[fi][0]; $("ft").textContent=FACTS[fi][1]; }
+$("fab").onclick=()=>{ fi=Math.floor(Math.random()*FACTS.length); fact(); $("fk").showModal(); };
+$("fn").onclick=()=>{ fi=(fi+1)%FACTS.length; fact(); };
+$("fp").onclick=()=>{ fi=(fi-1+FACTS.length)%FACTS.length; fact(); };
+$("fx").onclick=()=>$("fk").close();
+$("fk").addEventListener("click",e=>{if(e.target===$("fk"))$("fk").close();});
 $("ms").onchange=mc; $("ml").oninput=mc; $("d").addEventListener("change",mc); mc();
 $("t1").onclick=()=>tab(1); $("t2").onclick=()=>tab(2);
 document.querySelectorAll(".wchip").forEach(b=>b.onclick=()=>{water=b.dataset.w;document.querySelectorAll(".wchip").forEach(x=>x.setAttribute("aria-pressed",x===b));bait();});
