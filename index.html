@@ -176,7 +176,7 @@ let filter="open", imgCache={};
 function getDate(){ return $("d").value?new Date($("d").value+"T12:00:00"):new Date(); }
 async function img(title){
   if(imgCache[title]!==undefined) return imgCache[title];
-  try{ const r=await fetch("https://de.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title)); const j=await r.json(); return imgCache[title]=j.thumbnail?j.thumbnail.source:null; }
+  try{ const r=await fetch("https://de.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title)); const j=await r.json(); return imgCache[title]=j.thumbnail?j.thumbnail.source:(j.originalimage?j.originalimage.source:null); }
   catch(e){ return imgCache[title]=null; }
 }
 function render(){
@@ -195,7 +195,7 @@ function render(){
     el.tabIndex=0; el.setAttribute("role","button"); el.onclick=()=>openFish(f,c);
     el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openFish(f,c);}};
     list.appendChild(el);
-    img(f[1]).then(u=>{ if(u){ const i=new Image(); i.alt=f[0]; i.loading="lazy"; i.src=u; i.onload=()=>el.firstChild.replaceWith(i);} });
+    img(f[1]).then(u=>{ if(u){ const i=new Image(); i.alt=f[0]; i.src=u; i.onload=()=>el.firstChild.replaceWith(i);} });
   });
 }
 const WMO={0:["Klar","☀️"],1:["Überwiegend klar","🌤️"],2:["Wolkig","⛅"],3:["Bedeckt","☁️"],45:["Nebel","🌫️"],48:["Reifnebel","🌫️"],51:["Nieselregen","🌦️"],53:["Nieselregen","🌦️"],55:["Starker Nieselregen","🌧️"],61:["Leichter Regen","🌧️"],63:["Regen","🌧️"],65:["Starker Regen","🌧️"],71:["Leichter Schnee","🌨️"],73:["Schnee","🌨️"],75:["Starker Schnee","❄️"],80:["Schauer","🌦️"],81:["Schauer","🌧️"],82:["Starke Schauer","⛈️"],95:["Gewitter","⛈️"],96:["Gewitter mit Hagel","⛈️"],99:["Gewitter mit Hagel","⛈️"]};
