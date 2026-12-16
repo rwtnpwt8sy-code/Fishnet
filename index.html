@@ -162,7 +162,7 @@ const FISH=[
 ["Edelkrebs (männl.)","Edelkrebs",null,null,12],["Edelkrebs (weibl.)","Edelkrebs","01.10","31.07",12],
 ["Elritze","Elritze","01.05","30.06",null],["Hasel","Hasel_(Fisch)","01.03","30.04",null],["Hecht","Hecht","15.02","31.05",55],
 ["Huchen","Huchen","15.02","30.06",90],["Karpfen","Karpfen",null,null,35],["Nase","Nase_(Fisch)","01.03","30.04",30],
-["Nerfling","Aland_(Fisch)","01.03","30.04",30],["Regenbogenforelle","Regenbogenforelle","01.10","15.04",26],
+["Nerfling","en:Ide_(fish)","01.03","30.04",30],["Regenbogenforelle","Regenbogenforelle","01.10","15.04",26],
 ["Renke","Renken","15.10","31.12",30],["Rutte","Quappe",null,null,40],["Schied","Rapfen","01.03","31.05",40],
 ["Schleie","Schleie","01.05","30.06",30],["Seeforelle","Seeforelle","01.10","15.04",60],["Seesaibling","Seesaibling","01.10","15.04",30],
 ["Zander","Zander","15.02","31.05",50]];
@@ -176,7 +176,7 @@ let filter="open", imgCache={};
 function getDate(){ return $("d").value?new Date($("d").value+"T12:00:00"):new Date(); }
 async function img(title){
   if(imgCache[title]!==undefined) return imgCache[title];
-  try{ const r=await fetch("https://de.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title)); const j=await r.json(); return imgCache[title]=j.thumbnail?j.thumbnail.source:(j.originalimage?j.originalimage.source:null); }
+  try{ const r=await fetch("https://"+(title.startsWith("en:")?"en":"de")+".wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title.replace(/^en:/,""))); const j=await r.json(); return imgCache[title]=j.thumbnail?j.thumbnail.source:(j.originalimage?j.originalimage.source:null); }
   catch(e){ return imgCache[title]=null; }
 }
 function render(){
