@@ -84,7 +84,9 @@ dialog::backdrop{background:rgba(11,43,46,.75)}
 .lures svg{width:100%;height:auto;display:block;margin-bottom:4px}
 .lures b{font-family:var(--head);font-size:.92rem}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid rgba(0,0,0,.25);vertical-align:-1px;margin-right:2px;font-style:normal}
-.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs{display:flex;gap:8px;margin:0 -20px 14px;padding:4px 20px 10px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start}
 .tab{background:#fff;color:var(--ink);box-shadow:0 6px 18px -12px rgba(11,43,46,.6)}
 .tab[aria-pressed=true]{background:var(--brass);color:#2a1f05}
 .kn{border-top:1px solid #e3ebe5;margin:0;padding:12px 0}
@@ -380,7 +382,7 @@ document.querySelectorAll(".kn").forEach((d,i)=>d.addEventListener("toggle",asyn
   if(!d.open||d.dataset.done)return; d.dataset.done=1;
   const u=await img(KN[i][1]); if(u){const im=new Image(); im.alt=KN[i][0]; im.onload=()=>d.querySelector(".kb").prepend(im); im.src=u;}
 }));
-function tab(n){ [1,2,3,4].forEach(k=>{$("v"+k).hidden=k!==n; $("t"+k).setAttribute("aria-pressed",k===n);}); }
+function tab(n){ [1,2,3,4].forEach(k=>{$("v"+k).hidden=k!==n; $("t"+k).setAttribute("aria-pressed",k===n);}); $("t"+n).scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"}); }
 $("t4").onclick=()=>tab(4);
 $("t3").onclick=()=>tab(3);
 const SAL="Tageslimit: 2 Salmoniden insgesamt (Forellen, Saiblinge, Huchen, Äschen, Renken)", RAU="Tageslimit: 1 Raubfisch, Hecht oder Zander", SON="Tageslimit: 3 Sonstige zusammen (Barbe, Nase, Nerfling, Rutte, Schied)", SIE="Tageslimit: 7 Stück je Art";
