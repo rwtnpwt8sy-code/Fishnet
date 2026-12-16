@@ -79,6 +79,11 @@ dialog::backdrop{background:rgba(11,43,46,.75)}
 .dbody dt{font-weight:600;margin-top:12px}
 .dbody dd{margin:2px 0 0;font-size:.95rem}
 .dclose{position:sticky;top:10px;float:right;margin:10px;z-index:2;padding:8px 14px;background:var(--deep);color:#fff}
+.lures{display:flex;gap:10px;overflow-x:auto;margin-top:10px;padding-bottom:4px}
+.lures figure{flex:0 0 138px;background:var(--mist);border-radius:12px;padding:8px 8px 10px;text-align:center;font-size:.8rem;line-height:1.3}
+.lures svg{width:100%;height:auto;display:block;margin-bottom:4px}
+.lures b{font-family:var(--head);font-size:.92rem}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid rgba(0,0,0,.25);vertical-align:-1px;margin-right:2px;font-style:normal}
 </style>
 </head>
 <body>
@@ -246,6 +251,22 @@ $("dx").onclick=()=>$("dlg").close();
 $("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close();});
 
 let WX=null, water="fluss";
+const SV=b=>`<svg viewBox="0 0 120 56" aria-hidden="true">${b}</svg>`;
+const LURE={
+wobbler:(a,b)=>SV(`<path d="M20 28Q30 12 66 18Q92 22 106 28Q92 36 66 40Q30 44 20 28Z" fill="${a}"/><path d="M28 34Q60 44 98 29Q70 41 40 40Z" fill="${b}"/><path d="M8 31L22 26L25 35Z" fill="#7b8a8c"/><circle cx="34" cy="26" r="3.2" fill="#fff" stroke="#111"/><path d="M56 41q2 9 9 8M88 33q4 8 10 5" stroke="#6d7c7e" stroke-width="2" fill="none"/>`),
+spinner:(a,b)=>SV(`<path d="M4 28H44" stroke="#6d7c7e" stroke-width="2"/><ellipse cx="62" cy="28" rx="20" ry="5" fill="${b}"/><ellipse cx="48" cy="38" rx="15" ry="8" fill="${a}" stroke="#7b8a8c" transform="rotate(-18 48 38)"/><path d="M82 28q16 0 14 14M96 42l-6 6M96 42l6 6" stroke="#6d7c7e" stroke-width="2" fill="none"/>`),
+gummi:(a,b)=>SV(`<path d="M26 28Q52 14 84 24L98 14L102 38L86 32Q52 44 26 28Z" fill="${a}"/><path d="M84 24L98 14L102 38L86 32Z" fill="${b}"/><circle cx="24" cy="28" r="8" fill="#555"/><circle cx="31" cy="25" r="3" fill="#fff" stroke="#111"/><path d="M22 35q-4 14 12 14" stroke="#6d7c7e" stroke-width="2" fill="none"/>`),
+blinker:(a,b)=>SV(`<ellipse cx="60" cy="28" rx="42" ry="15" fill="${a}" stroke="#7b8a8c"/><path d="M26 28Q60 14 94 28Q60 42 26 28Z" fill="${b}" opacity=".85"/><circle cx="24" cy="28" r="3" fill="#fff" stroke="#6d7c7e"/><path d="M104 28q10 0 8 12M112 40l-5 5M112 40l5 5" stroke="#6d7c7e" stroke-width="2" fill="none"/>`),
+fliege:(a,b)=>SV(`<path d="M24 14q-16 4-12 22q6 12 24 4" stroke="#6d7c7e" stroke-width="2" fill="none"/><rect x="36" y="22" width="48" height="13" rx="6" fill="${a}"/><path d="M48 22v13M58 22v13M68 22v13" stroke="${b}" stroke-width="2"/><circle cx="88" cy="28" r="8" fill="${b}"/><path d="M92 20l14-8M92 36l14 8" stroke="${b}" stroke-width="2"/>`),
+fisch:()=>SV(`<path d="M16 28Q40 10 80 24L104 12L100 28L104 44L80 32Q40 46 16 28Z" fill="#c3ccce" stroke="#8fa0a3"/><circle cx="28" cy="25" r="3" fill="#fff" stroke="#111"/>`),
+mais:()=>SV(`<g fill="#f0c431" stroke="#c99a12"><circle cx="40" cy="28" r="11"/><circle cx="62" cy="22" r="11"/><circle cx="80" cy="34" r="11"/></g>`),
+boilie:(a,b)=>SV(`<circle cx="44" cy="28" r="15" fill="${a}"/><circle cx="82" cy="30" r="15" fill="${b}"/><circle cx="39" cy="22" r="4" fill="#fff" opacity=".4"/>`),
+made:()=>SV(`<g fill="#f1ead2" stroke="#cdbf94"><ellipse cx="38" cy="20" rx="14" ry="5" transform="rotate(-10 38 20)"/><ellipse cx="70" cy="30" rx="14" ry="5" transform="rotate(12 70 30)"/><ellipse cx="50" cy="42" rx="14" ry="5"/></g>`),
+wurm:()=>SV(`<path d="M10 36q14-26 28-6t28-6t28 6t16-12" stroke="#b3593e" stroke-width="7" fill="none" stroke-linecap="round"/>`),
+brot:()=>SV(`<rect x="30" y="12" width="52" height="34" rx="9" fill="#e8cf9a" stroke="#c4a566"/><circle cx="46" cy="26" r="2" fill="#c4a566"/><circle cx="62" cy="34" r="2" fill="#c4a566"/>`)};
+const PAL={nat:["#c3ccce","#d98a3d","Silber / Barsch-Orange"],kon:["#f2d21b","#e8741c","Gelb / Orange (Firetiger)"],dun:["#1b1b22","#5b3a8c","Schwarz / Violett"],gold:["#d8a23a","#b4602f","Gold / Kupfer"],bra:["#8a7a4a","#cbb98a","Braun / Beige"],boi:["#a8442b","#d9805f","Rot / Braun"]};
+const I=(k,n,p)=>({k,n,c:p?PAL[p]:null});
+const lures=it=>(it||[]).map(x=>`<figure>${LURE[x.k](...(x.c?x.c:[]))}<figcaption><b>${x.n}</b>${x.c?`<br><i class="dot" style="background:${x.c[0]}"></i><i class="dot" style="background:${x.c[1]}"></i>${x.c[2]}`:""}</figcaption></figure>`).join("");
 const tmin=s=>{const t=s.split("T")[1].split(":");return +t[0]*60+ +t[1]};
 function nowIn(tz){const[h,m]=new Intl.DateTimeFormat("de-DE",{timeZone:tz,hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date()).split(":").map(Number);return h*60+m;}
 function bait(){
@@ -275,8 +296,14 @@ function bait(){
   const fb=T<8?"Made, Rotwurm oder Brotflocke, feines Vorfach":T<18?"Mais, Wurm, Made oder Teig":"Mais, Boilies oder Brotflocke";
   const ft={fluss:"Feederkorb mit Grundfutter an Wehrkanten und Kehrströmungen",see:"Posenmontage oder Feeder am Schilfrand, Futterplatz anlegen",kanal:"Feeder entlang der Kante oder Grundmontage"}[W];
   const f=ph==="night"?"Boilies oder Tauwurm auf Grund, Karpfen und Schleie sind nachts aktiv. "+ft+".":fb+". "+ft+".";
-  const blocks=[["Raubfisch",["Hecht","Zander"],r],["Forellenartige",["Bachforelle","Regenbogenforelle","Seeforelle","Seesaibling","Äsche"],s],["Friedfisch",["Karpfen","Schleie","Barbe","Rutte"],f]];
-  $("bout").innerHTML=blocks.map(([t,sp,txt])=>{const o=open(sp);return `<div class="bt"><h3>${t} ${o.length?`<span class="tag ok">${o.join(", ")}</span>`:`<span class="tag stop">alle in Schonzeit</span>`}</h3><p>${txt}</p></div>`}).join("")+`<p class="note">Richtwerte nach Licht, Wolken und Lufttemperatur. Die Wassertemperatur kann abweichen, im Zweifel zählt deine Erfahrung am Wasser.</p>`;
+  const pal=ph==="night"?"dun":bright?"nat":"kon";
+  let ri={fluss:[I("spinner","Spinner",pal),I("wobbler","Wobbler",pal)],see:[I("wobbler","Wobbler",pal),I("blinker","Blinker",pal),I("gummi","Gummifisch",pal)],kanal:[I("gummi","Gummifisch / Jig",pal),I("blinker","Blinker",pal)]}[W];
+  if(ph==="night") ri=ri.concat([I("fisch","Köderfisch")]);
+  const sp2=bright?"nat":"gold";
+  const si=ph==="night"?[]:W==="see"?[I("blinker","Blinker",sp2),I("wobbler","Wobbler",sp2)]:W==="kanal"?[I("blinker","Blinker",sp2),I("spinner","Spinner",sp2)]:bright?[I("spinner","Spinner","nat"),I("fliege","Nymphe / Fliege","bra")]:[I("spinner","Spinner","gold"),I("wurm","Tauwurm")];
+  const fi=ph==="night"?[I("boilie","Boilies","boi"),I("wurm","Tauwurm")]:T<8?[I("made","Maden"),I("wurm","Rotwurm"),I("brot","Brotflocke")]:T<18?[I("mais","Mais"),I("wurm","Wurm"),I("made","Maden")]:[I("mais","Mais"),I("boilie","Boilies","boi"),I("brot","Brotflocke")];
+  const blocks=[["Raubfisch",["Hecht","Zander"],r,ri],["Forellenartige",["Bachforelle","Regenbogenforelle","Seeforelle","Seesaibling","Äsche"],s,si],["Friedfisch",["Karpfen","Schleie","Barbe","Rutte"],f,fi]];
+  $("bout").innerHTML=blocks.map(([t,sp,txt,it])=>{const o=open(sp);return `<div class="bt"><h3>${t} ${o.length?`<span class="tag ok">${o.join(", ")}</span>`:`<span class="tag stop">alle in Schonzeit</span>`}</h3><p>${txt}</p><div class="lures">${lures(it)}</div></div>`}).join("")+`<p class="note">Die Köderbilder sind Zeichnungen in der empfohlenen Farbe. Richtwerte nach Licht, Wolken und Lufttemperatur. Die Wassertemperatur kann abweichen, im Zweifel zählt deine Erfahrung am Wasser.</p>`;
 }
 document.querySelectorAll(".wchip").forEach(b=>b.onclick=()=>{water=b.dataset.w;document.querySelectorAll(".wchip").forEach(x=>x.setAttribute("aria-pressed",x===b));bait();});
 setInterval(bait,30000);
