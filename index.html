@@ -42,8 +42,8 @@ h2{font-family:var(--head);font-size:1.6rem;letter-spacing:-.01em}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .chip{background:var(--mist);color:var(--ink);padding:8px 14px;border-radius:99px;font-size:.9rem}
 .chip[aria-pressed=true]{background:var(--deep);color:#fff}
-.fish{display:grid;grid-template-columns:76px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid #e3ebe5}
-.fish img,.ph{width:76px;height:56px;object-fit:cover;border-radius:10px;background:var(--mist)}
+.fish{display:grid;grid-template-columns:96px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid #e3ebe5}
+.fish img,.ph{width:96px;height:64px;object-fit:contain;border-radius:10px;background:var(--mist)}
 .ph{display:grid;place-items:center;font-size:1.6rem}
 .fish h3{font-family:var(--head);font-size:1.1rem}
 .fish p{font-size:.85rem;color:var(--muted)}
@@ -59,7 +59,7 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.92rem}
 td{padding:6px 4px;border-bottom:1px solid #e3ebe5;vertical-align:top}td:first-child{font-weight:600;white-space:nowrap;padding-right:12px}
 .note{margin-top:20px;font-size:.82rem;color:var(--muted)}
 #msg{margin-top:12px;color:#ffd7cd}
-@media(max-width:520px){.fish{grid-template-columns:64px 1fr auto;gap:10px}.fish img,.ph{width:64px;height:48px}.wx{grid-template-columns:1fr}}
+@media(max-width:520px){.fish{grid-template-columns:84px 1fr auto;gap:10px}.fish img,.ph{width:84px;height:58px}.wx{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){.temp{animation:rise .7s ease-out}@keyframes rise{from{opacity:0;transform:translateY(10px)}}}
 .panel+.panel{margin-top:18px}
 .wchip{background:var(--mist);color:var(--ink);padding:8px 14px;border-radius:99px;font-size:.9rem}
@@ -73,7 +73,7 @@ td{padding:6px 4px;border-bottom:1px solid #e3ebe5;vertical-align:top}td:first-c
 .fish{cursor:pointer}.fish:hover h3{text-decoration:underline}
 dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);max-height:92vh;overflow:auto;color:var(--ink)}
 dialog::backdrop{background:rgba(11,43,46,.75)}
-.dimg{width:100%;height:min(48vh,320px);object-fit:cover;background:var(--mist);display:block}
+.dimg{width:100%;height:min(52vh,360px);object-fit:contain;background:var(--mist);display:block}
 .dbody{padding:18px 22px 22px}
 .dbody h2{margin:4px 0 8px}
 .dbody dt{font-weight:600;margin-top:12px}
