@@ -16,7 +16,7 @@
 *{box-sizing:border-box;margin:0}
 body{font-family:var(--body);background:var(--paper);color:var(--ink);line-height:1.5}
 :focus-visible{outline:3px solid var(--brass);outline-offset:2px}
-.hero{background:radial-gradient(120% 90% at 80% 0%,#1d5a5c 0%,var(--water) 40%,var(--deep) 100%);color:var(--mist);padding:28px 20px 56px}
+.hero{background:radial-gradient(120% 90% at 80% 0%,#1d5a5c 0%,var(--water) 40%,var(--deep) 100%);color:#e9f0ea;padding:28px 20px 56px}
 .wrap{max-width:900px;margin:0 auto}
 h1{font-family:var(--head);font-weight:800;font-size:clamp(2rem,6vw,3.2rem);line-height:1.05;letter-spacing:-.02em;margin:18px 0 6px}
 .sub{color:#b9cfc9;max-width:46ch}
@@ -127,7 +127,7 @@ dialog::backdrop{background:rgba(11,43,46,.75)}
 .sbar span{font-size:.85rem;color:var(--muted);flex:1;text-align:center}
 .pr{font-family:var(--head);font-weight:700;font-size:1.15rem;margin-top:12px!important;line-height:1.3}
 .lures svg{background:#e9f0ea;border-radius:8px}
-dialog{background:var(--panel)}
+dialog{background:var(--panel);margin:auto}
 .ff{background:var(--mist);border-radius:12px;padding:10px 12px;font-size:.92rem;margin-top:14px}
 .mres .ff{background:none;padding:0;margin-top:10px}
 .dayf{margin-top:12px;font-size:.88rem;color:#b9cfc9;max-width:60ch;cursor:pointer}
@@ -141,7 +141,34 @@ dialog{background:var(--panel)}
 [data-theme=dark] .bar{background:rgba(0,0,0,.3)}
 [data-theme=dark] .chip[aria-pressed=true],[data-theme=dark] .wchip[aria-pressed=true]{background:var(--brass);color:#2a1f05}
 [data-theme=dark] .mres button,[data-theme=dark] .dclose{background:var(--brass);color:#2a1f05}
+[data-theme=dark] .hero{background:radial-gradient(120% 90% at 80% 0%,#17484a 0%,#0d3033 40%,#061719 100%)}
 [data-theme=dark] .panel{box-shadow:0 10px 30px -18px #000}
+#fk{text-align:center}
+#fk .dbody{text-align:center;padding:28px 24px 26px}
+#fk .dbody h2{margin:10px 0 6px}
+#fk .dbody div{justify-content:center}
+#ft{max-width:44ch;margin-left:auto;margin-right:auto}
+.tipbox{display:flex;gap:14px;align-items:center;margin-top:18px;padding:12px 16px 12px 12px;background:rgba(255,255,255,.08);border-radius:18px;max-width:60ch}
+.ring{flex:0 0 56px;width:56px;height:56px}
+.ring circle{fill:none;stroke-width:3}
+.ring .rb{stroke:rgba(255,255,255,.15)}
+.ring .rf{stroke:var(--brass);stroke-linecap:round;stroke-dasharray:94.25;stroke-dashoffset:0;transform:rotate(-90deg);transform-origin:50% 50%}
+.ring .rf.run{animation:drain 10s linear forwards}
+@keyframes drain{from{stroke-dashoffset:0}to{stroke-dashoffset:94.25}}
+.ring text{fill:#e9f0ea;font-size:11px;font-weight:700;font-family:var(--head)}
+.tt{transition:opacity .3s;min-height:4.4em}
+.tt.fade{opacity:0}
+.tt .lbl{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--brass);font-weight:600}
+.tt p{font-size:.92rem;margin-top:3px;color:#e9f0ea;line-height:1.4}
+.tipbox{background:none;padding:12px 0 0;margin-top:16px;border-top:1px solid rgba(255,255,255,.12);border-radius:0;gap:10px;align-items:flex-start}
+.ring{flex:0 0 24px;width:24px;height:24px;margin-top:2px}
+.ring circle{stroke-width:2.6}
+.ring .rb{stroke:rgba(255,255,255,.1)}
+.ring .rf{stroke:rgba(233,240,234,.5)}
+.ring text{display:none}
+.tt{min-height:3.6em}
+.tt .lbl{font-size:.68rem;color:#8fb0aa}
+.tt p{font-size:.84rem;color:#b9cfc9}
 </style>
 </head>
 <body>
@@ -150,7 +177,7 @@ dialog{background:var(--panel)}
   <p class="place" id="place">Ort wird geladen …</p>
   <h1>Was darf ich heute fangen?</h1>
   <p class="sub">Wetter für deinen Angelplatz und alle Fische mit Schonzeit und Mindestmaß nach dem Beiblatt des KFV Dingolfing.</p>
-  <p class="dayf" id="dayf" title="Tippen für weitere Fakten"></p>
+  
   <form id="f">
     <input type="text" id="q" placeholder="Ort eingeben, z. B. Dingolfing" aria-label="Ort" value="Dingolfing">
     <input type="date" id="d" aria-label="Fangtag">
@@ -163,6 +190,10 @@ dialog{background:var(--panel)}
     <div class="facts" id="facts"></div>
   </div>
   <div class="days" id="days"></div>
+  <div class="tipbox" id="tip">
+    <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="rb" cx="18" cy="18" r="15"/><circle class="rf" id="rf" cx="18" cy="18" r="15"/><text id="rn" x="18" y="21.6" text-anchor="middle">10</text></svg>
+    <div class="tt" id="tt"><span class="lbl" id="tl"></span><p id="tx"></p></div>
+  </div>
 </div></header>
 
 <main>
@@ -251,13 +282,7 @@ dialog{background:var(--panel)}
   <p class="lead">Faustregeln aus Sonnenstand, Mond, Luftdruck und Wind für den eingegebenen Ort. Keine Garantie, aber ein guter Anhaltspunkt.</p>
   <div id="bzo"><p>Wetter wird geladen …</p></div>
 </section></div>
-<button class="fab" id="fab" type="button" aria-label="Wusstest du schon?">💡</button>
-<dialog id="fk" aria-labelledby="fh">
-  <button class="dclose" id="fx" type="button">Schließen</button>
-  <div class="dbody"><span class="tag ok" id="fc"></span><h2 id="fh">Wusstest du schon?</h2>
-    <p id="ft" style="font-size:1.05rem;margin-top:8px"></p>
-    <div style="display:flex;gap:8px;margin-top:18px"><button class="fbtn" id="fp" type="button">Zurück</button><button class="fbtn" id="fn" type="button">Nächster Fakt</button></div></div>
-</dialog></main>
+</main>
 
 <dialog id="dlg" aria-labelledby="dn">
   <button class="dclose" id="dx" type="button">Schließen</button>
@@ -574,19 +599,21 @@ function biss(){
 }
 setInterval(biss,60000);
 const FACTS=[["Lustig","Der Karpfen hat keinen richtigen Magen. Er frisst deshalb oft in kleinen Portionen, aber fast ständig."],["Lustig","Die Schleie galt früher als „Doktorfisch“. Der Volksglaube sagte, ihr Schleim heile andere Fische."],["Lustig","Wird eine Elritze verletzt, setzt sie einen Schreckstoff frei. Artgenossen in der Nähe flüchten dann sofort."],["Lustig","Fische haben meist keine Augenlider. Sie schlafen nicht wie wir, sondern ruhen mit offenen Augen."],["Lustig","Die große Rückenflosse der Äsche heißt „Fahne“. Daher kommt ihr Spitzname „Fahnenträger“."],["Wissen","Die Rutte (Quappe) ist der einzige Süßwasserfisch aus der Familie der Dorsche. Sie laicht mitten im Winter."],["Wissen","Der Huchen gilt als größter reiner Süßwasser-Lachsfisch. Er lebt in großen Flüssen wie der Donau und ihren Zuflüssen."],["Wissen","Aale wandern zum Laichen bis in die Sargassosee im Atlantik, mehrere Tausend Kilometer entfernt."],["Wissen","Zander haben eine reflektierende Schicht im Auge. Damit sehen sie auch in trübem Wasser und in der Dämmerung gut."],["Wissen","Mit dem Seitenlinienorgan spüren Fische feinste Druckwellen. Schritte am Ufer verraten dich deshalb schneller als dein Schatten."],["Wissen","Die Regenbogenforelle stammt ursprünglich aus Nordamerika und wurde in Europa eingeführt."],["Tipp","Nasse Hände schonen die Schleimhaut des Fisches. Fasse Fische, die du zurücksetzt, nur kurz und nass an."],["Tipp","Im Winter stehen viele Fische tief und träge. Führe Köder dann langsam und nah am Grund."],["Tipp","Hakenlöser, Landehilfe (Kescher) und Maßband musst du laut Beiblatt immer dabeihaben."],["Tipp","Gefangene Fische dürfen laut Beiblatt nicht zum späteren Austauschen im Wasser gehalten werden."]];
-let fi=Math.floor(Math.random()*FACTS.length);
-function fact(){ $("fc").textContent=FACTS[fi][0]; $("ft").textContent=FACTS[fi][1]; }
-$("fab").onclick=()=>{ fi=Math.floor(Math.random()*FACTS.length); fact(); $("fk").showModal(); };
-$("fn").onclick=()=>{ fi=(fi+1)%FACTS.length; fact(); };
-$("fp").onclick=()=>{ fi=(fi-1+FACTS.length)%FACTS.length; fact(); };
-$("fx").onclick=()=>$("fk").close();
 const FISHFACT={"Äsche":"Die große Rückenflosse der Äsche heißt „Fahne“, daher der Spitzname „Fahnenträger“.","Bachforelle":"Bachforellen sind Standfische und verteidigen oft über lange Zeit denselben Unterstand.","Barbe":"Mit ihren vier Barteln tastet die Barbe den Gewässergrund nach Nahrung ab.","Edelkrebs (männl.)":"Edelkrebse sind nachtaktiv und werden durch die Krebspest bedroht, die von eingeschleppten amerikanischen Krebsarten übertragen wird.","Edelkrebs (weibl.)":"Edelkrebse sind nachtaktiv und werden durch die Krebspest bedroht, die von eingeschleppten amerikanischen Krebsarten übertragen wird.","Elritze":"Wird eine Elritze verletzt, setzt sie einen Schreckstoff frei. Artgenossen in der Nähe flüchten dann sofort.","Hasel":"Haseln sind flinke Schwarmfische, die gern in der Strömung nahe unter der Oberfläche stehen.","Hecht":"Der Hecht lauert als Standräuber und startet seinen Angriff blitzschnell aus der Ruhe.","Huchen":"Der Huchen gilt als größter reiner Süßwasser-Lachsfisch und lebt in großen Flüssen wie der Donau und ihren Zuflüssen.","Karpfen":"Der Karpfen hat keinen richtigen Magen und frisst deshalb in kleinen Portionen, aber fast ständig.","Nase":"Mit ihrer scharfen Hornleiste weidet die Nase Algenbeläge von Steinen ab.","Nerfling":"Der Nerfling heißt auch Aland oder Orfe. Die orange Zierform kennt man als Goldorfe.","Regenbogenforelle":"Die Regenbogenforelle stammt ursprünglich aus Nordamerika und wurde in Europa eingeführt.","Renke":"Renken sind Schwarmfische und stehen oft in der Tiefe der Seen.","Rutte":"Die Rutte (Quappe) ist der einzige Süßwasserfisch aus der Familie der Dorsche und laicht mitten im Winter.","Schied":"Der Schied (Rapfen) gilt als einziger räuberisch lebender Karpfenfisch Mitteleuropas.","Schleie":"Früher galt die Schleie als „Doktorfisch“: Der Volksglaube sagte, ihr Schleim heile andere Fische.","Seeforelle":"Die Seeforelle kann über einen Meter lang werden und lebt in großen, tiefen Seen.","Seesaibling":"Der Seesaibling lebt in kalten, tiefen Alpenseen, oft in großer Tiefe.","Zander":"Zander haben eine reflektierende Schicht im Auge. Damit sehen sie auch in trübem Wasser und in der Dämmerung gut."};
-$("dayf").textContent="💡 "+FACTS[Math.floor(Date.now()/864e5)%FACTS.length][1];
-$("dayf").onclick=()=>$("fab").click();
+const TIPS=FACTS.concat([...new Set(Object.values(FISHFACT))].map(t=>["Fisch",t]));
+let ti=Math.floor(Math.random()*TIPS.length), left=10;
+function showTip(first){
+  const t=TIPS[ti], box=$("tt"), rf=$("rf");
+  const set=()=>{ $("tl").textContent="Wusstest du schon? · "+t[0]; $("tx").textContent=t[1]; box.classList.remove("fade"); };
+  if(first) set(); else { box.classList.add("fade"); setTimeout(set,300); }
+  rf.classList.remove("run"); void rf.getBoundingClientRect(); rf.classList.add("run");
+  left=10; $("rn").textContent=left;
+}
+setInterval(()=>{ left--; if(left<=0){ ti=(ti+1)%TIPS.length; showTip(); } else $("rn").textContent=left; },1000);
+showTip(true);
 function setTheme(t){ document.documentElement.dataset.theme=t; try{localStorage.setItem("theme",t);}catch(e){} $("th").textContent=t==="dark"?"☀ Hell":"☾ Dunkel"; }
 $("th").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
 $("th").textContent=document.documentElement.dataset.theme==="dark"?"☀ Hell":"☾ Dunkel";
-$("fk").addEventListener("click",e=>{if(e.target===$("fk"))$("fk").close();});
 $("ms").onchange=mc; $("ml").oninput=mc; $("d").addEventListener("change",mc); mc();
 $("t1").onclick=()=>tab(1); $("t2").onclick=()=>tab(2);
 document.querySelectorAll(".wchip").forEach(b=>b.onclick=()=>{water=b.dataset.w;document.querySelectorAll(".wchip").forEach(x=>x.setAttribute("aria-pressed",x===b));bait();});
