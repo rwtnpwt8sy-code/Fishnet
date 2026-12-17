@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>Angelwetter – Was darf ich heute fangen?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --deep:#0b2b2e; --water:#133f43; --mist:#e9f0ea; --paper:#f6f9f5; --brass:#d8a23a; --ok:#2f8f5b; --stop:#b8452f; --ink:#12302f; --muted:#5d7774;
+  --deep:#0b2b2e; --water:#133f43; --mist:#e9f0ea; --paper:#f6f9f5; --panel:#fff; --line:#e3ebe5; --brass:#d8a23a; --ok:#2f8f5b; --stop:#b8452f; --ink:#12302f; --muted:#5d7774;
   --head:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif; --body:"Instrument Sans","Helvetica Neue",Arial,sans-serif;
 }
 *{box-sizing:border-box;margin:0}
@@ -36,13 +37,13 @@ button:hover{filter:brightness(1.08)}
 .day{flex:1 0 96px;padding:10px 12px;border-radius:12px;background:#0f373b;font-size:.9rem}
 .day b{display:block;font-family:var(--head)}
 main{max-width:900px;margin:-28px auto 60px;padding:0 20px}
-.panel{background:#fff;border-radius:18px;padding:22px;box-shadow:0 10px 30px -18px rgba(11,43,46,.5)}
+.panel{background:var(--panel);border-radius:18px;padding:22px;box-shadow:0 10px 30px -18px rgba(11,43,46,.5)}
 h2{font-family:var(--head);font-size:1.6rem;letter-spacing:-.01em}
 .lead{color:var(--muted);margin:4px 0 16px;font-size:.95rem}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .chip{background:var(--mist);color:var(--ink);padding:8px 14px;border-radius:99px;font-size:.9rem}
 .chip[aria-pressed=true]{background:var(--deep);color:#fff}
-.fish{display:grid;grid-template-columns:96px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid #e3ebe5}
+.fish{display:grid;grid-template-columns:96px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .fish img,.ph{width:96px;height:64px;object-fit:contain;border-radius:10px;background:var(--mist)}
 .ph{display:grid;place-items:center;font-size:1.6rem}
 .fish h3{font-family:var(--head);font-size:1.1rem}
@@ -52,11 +53,11 @@ h2{font-family:var(--head);font-size:1.6rem;letter-spacing:-.01em}
 .tag{display:inline-block;font-size:.78rem;font-weight:600;padding:2px 9px;border-radius:99px;margin-bottom:3px}
 .tag.ok{background:#d7efe1;color:#1d6a41}.tag.stop{background:#f6dcd5;color:#8d3320}
 .fish.closed{opacity:.72}.fish.closed img{filter:grayscale(.8)}
-details{margin-top:20px;border-top:1px solid #e3ebe5;padding-top:12px}
+details{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
 summary{cursor:pointer;font-weight:600}
 details p,details li{font-size:.92rem;margin-top:8px}
 table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.92rem}
-td{padding:6px 4px;border-bottom:1px solid #e3ebe5;vertical-align:top}td:first-child{font-weight:600;white-space:nowrap;padding-right:12px}
+td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{font-weight:600;white-space:nowrap;padding-right:12px}
 .note{margin-top:20px;font-size:.82rem;color:var(--muted)}
 #msg{margin-top:12px;color:#ffd7cd}
 @media(max-width:520px){.fish{grid-template-columns:84px 1fr auto;gap:10px}.fish img,.ph{width:84px;height:58px}.wx{grid-template-columns:1fr}}
@@ -66,7 +67,7 @@ td{padding:6px 4px;border-bottom:1px solid #e3ebe5;vertical-align:top}td:first-c
 .wchip[aria-pressed=true]{background:var(--deep);color:#fff}
 .now{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.92rem;color:var(--muted);margin-bottom:12px}
 .now b{color:var(--ink)}
-.bt{padding:12px 0;border-top:1px solid #e3ebe5}
+.bt{padding:12px 0;border-top:1px solid var(--line)}
 .bt h3{font-family:var(--head);font-size:1.1rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .bt p{font-size:.93rem;margin-top:4px}
 .bt small{color:var(--muted)}
@@ -87,9 +88,9 @@ dialog::backdrop{background:rgba(11,43,46,.75)}
 .tabs{display:flex;gap:8px;margin:0 -20px 14px;padding:4px 20px 10px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start}
-.tab{background:#fff;color:var(--ink);box-shadow:0 6px 18px -12px rgba(11,43,46,.6)}
+.tab{background:var(--panel);color:var(--ink);box-shadow:0 6px 18px -12px rgba(11,43,46,.6)}
 .tab[aria-pressed=true]{background:var(--brass);color:#2a1f05}
-.kn{border-top:1px solid #e3ebe5;margin:0;padding:12px 0}
+.kn{border-top:1px solid var(--line);margin:0;padding:12px 0}
 .kn summary small{display:block;font-weight:400;color:var(--muted);font-size:.85rem}
 .kn summary b{font-family:var(--head);font-size:1.1rem}
 .kb img{width:100%;max-height:260px;object-fit:contain;background:var(--mist);border-radius:10px;margin-top:10px}
@@ -115,23 +116,41 @@ dialog::backdrop{background:rgba(11,43,46,.75)}
 .tl i{position:absolute;top:0;bottom:0;background:var(--ok);border-radius:99px;opacity:.75}
 .tl u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
 .bz p{font-size:.93rem;margin-top:6px}.bz h3{font-family:var(--head);font-size:1.1rem;margin-top:16px}
-.rig svg{width:100%;max-width:260px;height:auto;display:block;margin:10px auto 0;background:var(--mist);border-radius:12px}
+.rig svg{width:100%;max-width:260px;height:auto;display:block;margin:10px auto 0;background:#e9f0ea;border-radius:12px}
 .fab{position:fixed;right:16px;bottom:18px;width:54px;height:54px;border-radius:50%;padding:0;font-size:1.5rem;box-shadow:0 8px 22px -8px rgba(11,43,46,.7);z-index:20}
 .fbtn{background:var(--mist);color:var(--ink);padding:10px 16px;border-radius:99px}
 .st svg{width:100%;max-width:240px;height:auto;display:block;margin:6px 0 4px;background:var(--mist);border-radius:10px}
 .kb li{margin-top:12px}
-.stp svg{width:100%;max-width:360px;background:var(--mist);border-radius:12px;display:block;margin:10px 0 0}
+.stp svg{width:100%;max-width:360px;background:#e9f0ea;border-radius:12px;display:block;margin:10px 0 0}
 .sc{font-size:.95rem;margin-top:8px;min-height:3.4em}
 .sbar{display:flex;gap:8px;align-items:center;margin-top:6px}
 .sbar span{font-size:.85rem;color:var(--muted);flex:1;text-align:center}
 .pr{font-family:var(--head);font-weight:700;font-size:1.15rem;margin-top:12px!important;line-height:1.3}
+.lures svg{background:#e9f0ea;border-radius:8px}
+dialog{background:var(--panel)}
+.ff{background:var(--mist);border-radius:12px;padding:10px 12px;font-size:.92rem;margin-top:14px}
+.mres .ff{background:none;padding:0;margin-top:10px}
+.dayf{margin-top:12px;font-size:.88rem;color:#b9cfc9;max-width:60ch;cursor:pointer}
+.hero .wrap{position:relative}
+.theme{position:absolute;right:0;top:-6px;background:rgba(255,255,255,.14);color:#fff;border-radius:99px;padding:8px 14px;font-size:.9rem}
+:root[data-theme=dark]{color-scheme:dark;--paper:#0b1a1c;--panel:#12282b;--mist:#1b3a3d;--ink:#e6efe9;--muted:#9db5b0;--line:#264246}
+[data-theme=dark] .tag.ok{background:#1d4a36;color:#8fe0b4}
+[data-theme=dark] .tag.stop{background:#5a2a20;color:#ffb8a6}
+[data-theme=dark] .mres.ok{background:#1b4a35;color:#b7efcf}
+[data-theme=dark] .mres.stop{background:#55271e;color:#ffc9b9}
+[data-theme=dark] .bar{background:rgba(0,0,0,.3)}
+[data-theme=dark] .chip[aria-pressed=true],[data-theme=dark] .wchip[aria-pressed=true]{background:var(--brass);color:#2a1f05}
+[data-theme=dark] .mres button,[data-theme=dark] .dclose{background:var(--brass);color:#2a1f05}
+[data-theme=dark] .panel{box-shadow:0 10px 30px -18px #000}
 </style>
 </head>
 <body>
 <header class="hero"><div class="wrap">
+  <button class="theme" id="th" type="button" aria-label="Dunkelmodus umschalten">☾ Dunkel</button>
   <p class="place" id="place">Ort wird geladen …</p>
   <h1>Was darf ich heute fangen?</h1>
   <p class="sub">Wetter für deinen Angelplatz und alle Fische mit Schonzeit und Mindestmaß nach dem Beiblatt des KFV Dingolfing.</p>
+  <p class="dayf" id="dayf" title="Tippen für weitere Fakten"></p>
   <form id="f">
     <input type="text" id="q" placeholder="Ort eingeben, z. B. Dingolfing" aria-label="Ort" value="Dingolfing">
     <input type="date" id="d" aria-label="Fangtag">
@@ -206,7 +225,7 @@ dialog::backdrop{background:rgba(11,43,46,.75)}
     <input type="number" id="ml" inputmode="decimal" min="0" step="0.5" placeholder="Länge in cm" aria-label="Länge in cm">
   </div>
   <div id="mo" class="mres idle" aria-live="polite"></div>
-  <p class="note">Ohne Gewähr, im Zweifel gilt das aktuelle Beiblatt. Maßige Fische in der Schonzeit und untermaßige Fische immer sofort schonend zurücksetzen.</p>
+  <p class="ff">💡 Laut Beiblatt musst du Hakenlöser, Landehilfe (Kescher) und Maßband immer dabeihaben. Gefangene Fische dürfen nicht zum späteren Zurücksetzen oder Austauschen gehältert werden.</p><p class="note">Ohne Gewähr, im Zweifel gilt das aktuelle Beiblatt. Maßige Fische in der Schonzeit und untermaßige Fische immer sofort schonend zurücksetzen.</p>
 </section></div>
 <div id="v4" hidden><section class="panel">
   <h2>Fisch per Foto bestimmen</h2>
@@ -250,6 +269,7 @@ dialog::backdrop{background:rgba(11,43,46,.75)}
       <dt>Mindestmaß und Schonzeit</dt><dd id="dm"></dd>
       <dt>Bestimmungsmerkmale</dt><dd id="df"></dd>
     </dl>
+    <p class="ff" id="dfa" hidden></p>
   </div>
 </dialog>
 <script>
@@ -339,7 +359,7 @@ async function openFish(f,c){
   $("dn").textContent=f[0];
   $("ds").innerHTML=c?`<span class="tag stop">Schonzeit bis ${fmt(f[3])}</span>`:`<span class="tag ok">Befischbar</span>`;
   $("dm").textContent=(f[4]?f[4]+" cm Mindestmaß":"Kein Mindestmaß")+" · "+(f[2]?"Schonzeit "+f[2]+".–"+f[3]+".":"keine Schonzeit");
-  $("df").textContent=INFO[f[0]]||"";
+  $("df").textContent=INFO[f[0]]||""; const ffx=FISHFACT[f[0]]; $("dfa").hidden=!ffx; $("dfa").textContent=ffx?"💡 Wusstest du schon? "+ffx:"";
   const di=$("di"); di.alt=f[0]; di.removeAttribute("src"); $("dlg").showModal();
   const u=await img(f[1]);
   if(u){ const big=u.replace(/\/\d+px-/,"/960px-"); di.onerror=()=>{di.onerror=null;di.src=u}; di.src=big; }
@@ -400,7 +420,7 @@ function bait(){
   const si=ph==="night"?[]:W==="see"?[I("blinker","Blinker",sp2),I("wobbler","Wobbler",sp2)]:W==="kanal"?[I("blinker","Blinker",sp2),I("spinner","Spinner",sp2)]:bright?[I("spinner","Spinner","nat"),I("fliege","Nymphe / Fliege","bra")]:[I("spinner","Spinner","gold"),I("wurm","Tauwurm")];
   const fi=ph==="night"?[I("boilie","Boilies","boi"),I("wurm","Tauwurm")]:T<8?[I("made","Maden"),I("wurm","Rotwurm"),I("brot","Brotflocke")]:T<18?[I("mais","Mais"),I("wurm","Wurm"),I("made","Maden")]:[I("mais","Mais"),I("boilie","Boilies","boi"),I("brot","Brotflocke")];
   const blocks=[["Raubfisch",["Hecht","Zander"],r,ri],["Forellenartige",["Bachforelle","Regenbogenforelle","Seeforelle","Seesaibling","Äsche"],s,si],["Friedfisch",["Karpfen","Schleie","Barbe","Rutte"],f,fi]];
-  $("bout").innerHTML=blocks.map(([t,sp,txt,it])=>{const o=open(sp);return `<div class="bt"><h3>${t} ${o.length?`<span class="tag ok">${o.join(", ")}</span>`:`<span class="tag stop">alle in Schonzeit</span>`}</h3><p>${txt}</p><div class="lures">${lures(it)}</div></div>`}).join("")+`<p class="note">Die Köderbilder sind Zeichnungen in der empfohlenen Farbe. Richtwerte nach Licht, Wolken und Lufttemperatur. Die Wassertemperatur kann abweichen, im Zweifel zählt deine Erfahrung am Wasser.</p>`;
+  $("bout").innerHTML=blocks.map(([t,sp,txt,it])=>{const o=open(sp);return `<div class="bt"><h3>${t} ${o.length?`<span class="tag ok">${o.join(", ")}</span>`:`<span class="tag stop">alle in Schonzeit</span>`}</h3><p>${txt}</p><div class="lures">${lures(it)}</div></div>`}).join("")+`<p class="ff">💡 Fische spüren mit dem Seitenlinienorgan feinste Druckwellen. Schritte am Ufer verraten dich deshalb schneller als dein Schatten, also leise anschleichen.</p><p class="note">Die Köderbilder sind Zeichnungen in der empfohlenen Farbe. Richtwerte nach Licht, Wolken und Lufttemperatur. Die Wassertemperatur kann abweichen, im Zweifel zählt deine Erfahrung am Wasser.</p>`;
 }
 const KN=[
 ["Clinch-Knoten","en:Clinch_knot","Haken, Wirbel und Köder an Monofile Schnur",["Schnur durch das Öhr ziehen, etwa 15 cm überstehen lassen.","Das Ende 5–7 Mal um die Hauptschnur wickeln.","Das Ende durch die kleine Schlaufe direkt am Öhr führen.","Beim verbesserten Clinch das Ende zusätzlich durch die entstandene große Schlaufe stecken.","Anfeuchten, langsam festziehen, Überstand kürzen."]],
@@ -476,7 +496,7 @@ function mc(){
   let bar=""; if(min){ const mx=Math.max(min,L)*1.25; bar=`<div class="bar"><i style="width:${Math.min(100,L/mx*100)}%"></i><u style="left:${min/mx*100}%"></u></div><div class="bl"><span>0 cm</span><span>Mindestmaß ${min} cm</span></div>`; }
   const GOOD=["Petri Heil! Schöner Fang, weiter so!","Petri Heil! Das ist ein sauberer Fang.","Stark gemacht, Petri Heil! Weiter so!","Schöner Fisch! Das war ein guter Tag am Wasser."], BIG=["Kapitaler Fang, Petri Heil! Ein Foto ist Pflicht.","Wow, was für ein Brocken! Petri Heil!"];
   const big=min&&L>=min*1.5, pool=big?BIG:GOOD, pr=cls==="ok"?`<p class="pr">🎣 ${pool[(Math.floor(L*2)+Number($("ms").value))%pool.length]}</p>`:"";
-  o.className="mres "+cls; o.innerHTML=`<h3>${title}</h3>${pr}<p>${txt}</p>${lim}${bar}`;
+  o.className="mres "+cls; o.innerHTML=`<h3>${title}</h3>${pr}<p>${txt}</p>${lim}${bar}${cls==="stop"?'<p class="ff">💡 Nasse Hände schonen die Schleimhaut des Fisches. Zurückzusetzende Fische nur kurz und nass anfassen.</p>':""}`;
 }
 const MODEL="claude-sonnet-5-5";
 const OTHER=["Aal","Aitel","Brachse","Flussbarsch","Giebel","Gründling","Güster","Kaulbarsch","Laube","Rotauge","Rotfeder","Schmerle","Zährte"];
@@ -560,6 +580,12 @@ $("fab").onclick=()=>{ fi=Math.floor(Math.random()*FACTS.length); fact(); $("fk"
 $("fn").onclick=()=>{ fi=(fi+1)%FACTS.length; fact(); };
 $("fp").onclick=()=>{ fi=(fi-1+FACTS.length)%FACTS.length; fact(); };
 $("fx").onclick=()=>$("fk").close();
+const FISHFACT={"Äsche":"Die große Rückenflosse der Äsche heißt „Fahne“, daher der Spitzname „Fahnenträger“.","Bachforelle":"Bachforellen sind Standfische und verteidigen oft über lange Zeit denselben Unterstand.","Barbe":"Mit ihren vier Barteln tastet die Barbe den Gewässergrund nach Nahrung ab.","Edelkrebs (männl.)":"Edelkrebse sind nachtaktiv und werden durch die Krebspest bedroht, die von eingeschleppten amerikanischen Krebsarten übertragen wird.","Edelkrebs (weibl.)":"Edelkrebse sind nachtaktiv und werden durch die Krebspest bedroht, die von eingeschleppten amerikanischen Krebsarten übertragen wird.","Elritze":"Wird eine Elritze verletzt, setzt sie einen Schreckstoff frei. Artgenossen in der Nähe flüchten dann sofort.","Hasel":"Haseln sind flinke Schwarmfische, die gern in der Strömung nahe unter der Oberfläche stehen.","Hecht":"Der Hecht lauert als Standräuber und startet seinen Angriff blitzschnell aus der Ruhe.","Huchen":"Der Huchen gilt als größter reiner Süßwasser-Lachsfisch und lebt in großen Flüssen wie der Donau und ihren Zuflüssen.","Karpfen":"Der Karpfen hat keinen richtigen Magen und frisst deshalb in kleinen Portionen, aber fast ständig.","Nase":"Mit ihrer scharfen Hornleiste weidet die Nase Algenbeläge von Steinen ab.","Nerfling":"Der Nerfling heißt auch Aland oder Orfe. Die orange Zierform kennt man als Goldorfe.","Regenbogenforelle":"Die Regenbogenforelle stammt ursprünglich aus Nordamerika und wurde in Europa eingeführt.","Renke":"Renken sind Schwarmfische und stehen oft in der Tiefe der Seen.","Rutte":"Die Rutte (Quappe) ist der einzige Süßwasserfisch aus der Familie der Dorsche und laicht mitten im Winter.","Schied":"Der Schied (Rapfen) gilt als einziger räuberisch lebender Karpfenfisch Mitteleuropas.","Schleie":"Früher galt die Schleie als „Doktorfisch“: Der Volksglaube sagte, ihr Schleim heile andere Fische.","Seeforelle":"Die Seeforelle kann über einen Meter lang werden und lebt in großen, tiefen Seen.","Seesaibling":"Der Seesaibling lebt in kalten, tiefen Alpenseen, oft in großer Tiefe.","Zander":"Zander haben eine reflektierende Schicht im Auge. Damit sehen sie auch in trübem Wasser und in der Dämmerung gut."};
+$("dayf").textContent="💡 "+FACTS[Math.floor(Date.now()/864e5)%FACTS.length][1];
+$("dayf").onclick=()=>$("fab").click();
+function setTheme(t){ document.documentElement.dataset.theme=t; try{localStorage.setItem("theme",t);}catch(e){} $("th").textContent=t==="dark"?"☀ Hell":"☾ Dunkel"; }
+$("th").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+$("th").textContent=document.documentElement.dataset.theme==="dark"?"☀ Hell":"☾ Dunkel";
 $("fk").addEventListener("click",e=>{if(e.target===$("fk"))$("fk").close();});
 $("ms").onchange=mc; $("ml").oninput=mc; $("d").addEventListener("change",mc); mc();
 $("t1").onclick=()=>tab(1); $("t2").onclick=()=>tab(2);
